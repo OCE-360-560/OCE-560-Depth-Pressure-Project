@@ -1,6 +1,9 @@
 
 #include "lcd.h"
 #include <stddef.h>
+#include <stdio.h>
+#include <stdint.h>
+#include "pico/stdlib.h"
 
 // PCF8574 pin assignments
 #define PCF_RS       0x01
@@ -33,9 +36,7 @@ static void lcd_enable(lcd_t *lcd, uint8_t data)
 }
 
 // Write 4-bit nibble
-static void lcd_write_nibble(lcd_t *lcd,
-                             uint8_t nibble,
-                             bool rs)
+static void lcd_write_nibble(lcd_t *lcd, uint8_t nibble, bool rs)
 {
     uint8_t data = (nibble << 4);
 
@@ -73,14 +74,12 @@ static void hal_write_data(lcd_t *lcd, uint8_t data)
 void lcd_backlight_on(lcd_t *lcd)
 {
     lcd->backlight = true;
-
     pcf_write(lcd, PCF_BL);
 }
 
 void lcd_backlight_off(lcd_t *lcd)
 {
     lcd->backlight = false;
-
     pcf_write(lcd, 0x00);
 }
 
@@ -108,8 +107,7 @@ void lcd_home(lcd_t *lcd)
 // Display control
 void lcd_display_on(lcd_t *lcd)
 {
-    hal_write_command(lcd,
-        LCD_ON_CTRL | LCD_ON_DISPLAY);
+    hal_write_command(lcd, LCD_ON_CTRL | LCD_ON_DISPLAY);
 }
 
 void lcd_display_off(lcd_t *lcd)
@@ -119,29 +117,24 @@ void lcd_display_off(lcd_t *lcd)
 
 void lcd_show_cursor(lcd_t *lcd)
 {
-    hal_write_command(lcd,
-        LCD_ON_CTRL | LCD_ON_DISPLAY |
-        LCD_ON_CURSOR);
+    hal_write_command(lcd, LCD_ON_CTRL | LCD_ON_DISPLAY | LCD_ON_CURSOR);
 }
 
 void lcd_hide_cursor(lcd_t *lcd)
 {
-    hal_write_command(lcd,
-        LCD_ON_CTRL | LCD_ON_DISPLAY);
+    hal_write_command(lcd, LCD_ON_CTRL | LCD_ON_DISPLAY);
 }
 
 void lcd_blink_cursor_on(lcd_t *lcd)
 {
     hal_write_command(lcd,
-        LCD_ON_CTRL | LCD_ON_DISPLAY |
-        LCD_ON_CURSOR | LCD_ON_BLINK);
+        LCD_ON_CTRL | LCD_ON_DISPLAY | LCD_ON_CURSOR | LCD_ON_BLINK);
 }
 
 void lcd_blink_cursor_off(lcd_t *lcd)
 {
     hal_write_command(lcd,
-        LCD_ON_CTRL | LCD_ON_DISPLAY |
-        LCD_ON_CURSOR);
+        LCD_ON_CTRL | LCD_ON_DISPLAY | LCD_ON_CURSOR);
 }
 
 // Move cursor
@@ -212,9 +205,7 @@ void lcd_puts(lcd_t *lcd, const char *str)
 }
 
 // Custom character
-void lcd_custom_char(lcd_t *lcd,
-                     uint location,
-                     const uint8_t charmap[8])
+void lcd_custom_char(lcd_t *lcd, uint location, const uint8_t charmap[8])
 {
     if (charmap == NULL) {
         return;
@@ -222,8 +213,7 @@ void lcd_custom_char(lcd_t *lcd,
 
     location &= 0x07;
 
-    hal_write_command(lcd,
-        LCD_CGRAM | (location << 3));
+    hal_write_command(lcd, LCD_CGRAM | (location << 3));
 
     sleep_us(40);
 
@@ -236,18 +226,12 @@ void lcd_custom_char(lcd_t *lcd,
 }
 
 // Initialize LCD and I2C
-void lcd_init(lcd_t *lcd,
-              i2c_inst_t *i2c,
-              uint sda,
-              uint scl,
-              uint8_t address,
-              uint columns,
-              uint lines)
+void lcd_init(lcd_t *lcd, i2c_t *i2c, uint8_t address, uint columns, uint lines)
 {
     lcd->i2c = i2c;
     lcd->address = address;
-    lcd->sda_pin = sda;
-    lcd->scl_pin = scl;
+    lcd->sda_pin = i2c->SDA;
+    lcd->scl_pin = i2c->SCL;
 
     lcd->columns = columns > 40 ? 40 : columns;
     lcd->lines = lines > 4 ? 4 : lines;
@@ -262,15 +246,15 @@ void lcd_init(lcd_t *lcd,
     }
 
     // Initialize I2C
-    i2c_init(i2c, 100000);
+    // i2c_init(i2c, 100000);
 
-    gpio_set_function(sda, GPIO_FUNC_I2C);
-    gpio_set_function(scl, GPIO_FUNC_I2C);
+    // gpio_set_function(sda, GPIO_FUNC_I2C);
+    // gpio_set_function(scl, GPIO_FUNC_I2C);
 
-    gpio_pull_up(sda);
-    gpio_pull_up(scl);
+    // gpio_pull_up(sda);
+    // gpio_pull_up(scl);
 
-    sleep_ms(50);
+    // sleep_ms(50);
 
     // Turn backlight on
     pcf_write(lcd, PCF_BL);
