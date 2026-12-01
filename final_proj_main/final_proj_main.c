@@ -41,7 +41,6 @@ static void lcd_write_line(lcd_t *lcd,
 }
 
 
-
 /* -------------------------------
    LPS28 Configuration
 -------------------------------- */

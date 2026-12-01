@@ -18,8 +18,8 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 -------------------------------- */
 
 #define I2C_PORT        i2c0
-#define I2C_SDA         4
-#define I2C_SCL         5
+#define I2C_SDA         16
+#define I2C_SCL         17
 
 #define LPS28_ADDRESS   0x5C
 

@@ -16,8 +16,8 @@ GitHub - JonaszPocwiardowski/veml7700-pico-library: C library for the VEML7700 a
 
 // I2C pin configuration---need pin numbers still
 #define I2C_PORT i2c0
-#define I2C_SDA_PIN 
-#define I2C_SCL_PIN 
+#define I2C_SDA_PIN 16
+#define I2C_SCL_PIN 17
 #define I2C_BAUDRATE 100000 // 100 kHz
 
 bool light_sensor_init(veml7700_sensor_t *light_sensor)
