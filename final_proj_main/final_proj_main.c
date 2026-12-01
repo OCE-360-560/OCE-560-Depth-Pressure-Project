@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include "tf_card.h"
 #include "light_sensor.h"
-#include "Pressure_sensor.h"
+#include "pressure_sensor.h"
 #include "push_button.h"
 #include "sd_card_reader.h" // SD card logging
 #include "hardware/i2c.h"
@@ -21,11 +21,24 @@
 // #include "lps28dfw.h"
 #include "VEML7700.h"
 
-#include <stdio.h>
-#include <string.h>
+
 
 #define LCD_ADDRESS     0x27
 #define SENSOR_ADDRESS  0x5C
+
+#define I2C_PORT        i2c0
+#define I2C_SDA         16
+#define I2C_SCL         17
+
+// Initalize I2C
+    i2c_init(I2C_PORT, 400000);
+
+    gpio_set_function(I2C_SDA, GPIO_FUNC_I2C);
+    gpio_set_function(I2C_SCL, GPIO_FUNC_I2C);
+
+    gpio_pull_up(I2C_SDA);
+    gpio_pull_up(I2C_SCL);
+
 
 // Write a complete 16-character LCD line
 static void lcd_write_line(lcd_t *lcd,
@@ -47,9 +60,6 @@ static void lcd_write_line(lcd_t *lcd,
 /* Sensor registers */
 #define STATUS_REG      0x27
 #define PRESS_READY     0x01
-
-
-
 
 int main()
 {
@@ -137,11 +147,7 @@ sleep_ms(1000); // Short pause after power on
     lcd_t lcd;
 
     // Initialize LCD using I2C0
-    lcd_init(&lcd,
-             i2c0,
-             4, 5,
-             LCD_ADDRESS,
-             16, 2);
+    lcd_init(&lcd, i2c0, 16, 17, LCD_ADDRESS, 16, 2);
 
     lcd_clear(&lcd);
 
@@ -198,7 +204,7 @@ while (true)
             lcd_write_line(&lcd, 1, temperature_text);
             }
             else{
-                 lcd_write_line(&lcd, 0, "Sensor read ERROR");
+            lcd_write_line(&lcd, 0, "Sensor read ERROR");
             lcd_write_line(&lcd, 1, "Check connection");
             }
         }

@@ -17,9 +17,9 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
    LPS28 Configuration
 -------------------------------- */
 
-#define I2C_PORT        i2c0
-#define I2C_SDA         16
-#define I2C_SCL         17
+// #define I2C_PORT        i2c0
+// #define I2C_SDA         16
+// #define I2C_SCL         17
 
 #define LPS28_ADDRESS   0x5C
 
@@ -153,20 +153,20 @@ float LPS28_ReadPressure(void)
    Read Temperature
 -------------------------------- */
 
-float LPS28_ReadTemperature(void)
-{
-    uint8_t data[2];
-    int16_t raw_temperature;
+// float LPS28_ReadTemperature(void)
+// {
+//     uint8_t data[2];
+//     int16_t raw_temperature;
 
-    if (!LPS28_ReadRegisters(TEMP_OUT, data, 2))
-        return -999.0f;
+//     if (!LPS28_ReadRegisters(TEMP_OUT, data, 2))
+//         return -999.0f;
 
-    raw_temperature = (int16_t)(((uint16_t)data[1] << 8) | data[0] );
+//     raw_temperature = (int16_t)(((uint16_t)data[1] << 8) | data[0] );
 
-    /* Resolution = 0.01 degrees C */
+//     /* Resolution = 0.01 degrees C */
 
-    return (float)raw_temperature * 0.01f;
-}
+//     return (float)raw_temperature * 0.01f;
+// }
 
 /* -------------------------------
    Main Program
