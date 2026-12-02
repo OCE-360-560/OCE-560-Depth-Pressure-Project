@@ -32,9 +32,6 @@
 #define LCD_ADDRESS 0x27
 #define SENSOR_ADDRESS 0x5C
 
-i2c_t i2c;
-I2C_Init(&i2c);
-
 // Write a complete 16-character LCD line
 static void lcd_write_line(lcd_t *lcd, uint row, const char *text)
 {
@@ -51,6 +48,8 @@ int main()
     sleep_ms(2000); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
+    i2c_t i2c;
+    I2C_Init(&i2c);
     // Light sensor state structure initialization
     veml7700_sensor_t light_sensor;
     lux_reading lux_reading;
@@ -71,7 +70,6 @@ int main()
     sleep_ms(100);
 
     /* Initialize sensor */
-    i2c_t i2c;
     if (!LPS28_Init())
     {
         printf("Failed to find LPS28 sensor!\n");

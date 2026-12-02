@@ -29,4 +29,5 @@ static void I2C_Init(i2c_t *i2c)
     i2c->SDA = I2C_SDA; 
     i2c->SCL = I2C_SCL;
     i2c->HZ = I2C_HZ;
+    return i2c;
 }

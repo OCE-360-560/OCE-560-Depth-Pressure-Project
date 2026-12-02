@@ -45,11 +45,11 @@ typedef struct {
     bool implied_newline;
 } lcd_t;
 
-void lcd_init(lcd_t *lcd, i2c_inst_t *i2c,
-              uint sda, uint scl,
-              uint8_t address,
-              uint columns, uint lines);
-
+// void lcd_init(lcd_t *lcd, i2c_inst_t *i2c,
+//               uint sda, uint scl,
+//               uint8_t address,
+//               uint columns, uint lines);
+void lcd_init(lcd_t *lcd, i2c_inst_t *i2c, uint8_t address, uint columns, uint lines);
 void lcd_clear(lcd_t *lcd);
 void lcd_home(lcd_t *lcd);
 

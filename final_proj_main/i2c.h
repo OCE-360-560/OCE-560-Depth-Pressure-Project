@@ -19,7 +19,7 @@ typedef struct {
   uint32_t HZ;
 } i2c_t;
 
-static void init_i2c_bus(i2c_t *i2c);
+static void I2C_Init(i2c_t *i2c);
 
 
 #endif
