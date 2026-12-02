@@ -54,42 +54,6 @@ int main()
     i2c_t i2c={0};
     I2C_Init(&i2c);
 
-    sd_logger_init(); // initialize the SD card and SPI pins
-    if (!sd_logger_open(PATH, LOG_HEADER))
-    {
-        printf("# SD open failed\r\n");
-        halt();
-    }
-
-    // Light sensor state structure initialization
-    veml7700_sensor_t light_sensor;
-    lux_reading lux_reading;
-
-    float status_lux = light_sensor_init(&light_sensor);
-    device_id(&status_lux, &light_sensor);
-
-    // Power on the sensor (it's enabled by default after init, but can be toggled)
-    veml7700_power_on(&light_sensor);
-
-    sleep_ms(1000); // Short pause after power on
-
-    // Pressure sensor initialization
-    uint8_t status_pres;
-    float pressure;
-    char pressure_text[17];
-    printf("\nLPS28 Test\n");
-    sleep_ms(100);
-
-    /* Initialize sensor */
-    if (!LPS28_Init())
-    {
-        printf("Failed to find LPS28 sensor!\n");
-        while (1)
-        {
-            sleep_ms(100);
-        }
-    }
-    printf("LPS28 sensor found!\n");
 
     // LCD configuration (newer)
     lcd_t lcd;
@@ -99,57 +63,9 @@ int main()
     lcd_clear(&lcd);
 
     lcd_write_line(&lcd, 0, "Starting system");
+    sleep_ms(2000);
     lcd_write_line(&lcd, 1, "Please wait...");
-
-    // Initialize pressure sensor
-    //    if (!lps28dfw_init(i2c0, SENSOR_ADDRESS))
-    if (!LPS28_Init())
-    {
-        lcd_clear(&lcd);
-        lcd_write_line(&lcd, 0, "Sensor ERROR");
-        lcd_write_line(&lcd, 1, "Check wiring");
-    }
+    sleep_ms(2000);
 
     lcd_clear(&lcd);
-
-    while (true)
-    {
-        // Read in both ambient light and ALS light
-        status_lux = read_light_sensor(&lux_reading, &light_sensor);
-        sleep_ms(1000); // Wait 1 second before next reading
-
-        // Pressure Sensor readings
-        /* Check pressure data-ready flag */
-        status_pres = LPS28_ReadRegister(STATUS_REG);
-
-        if (status_pres & PRESS_READY)
-        {
-            /* Read pressure */
-            pressure = LPS28_ReadPressure();
-
-            /* Print measurements */
-            if (pressure >= 0.0f)
-            {
-                printf("Pressure (hPa): %.2f\n",
-                       pressure);
-                printf("----------------------\n");
-
-                lcd_write_line(&lcd, 0, pressure_text);
-            }
-            else
-            {
-                lcd_write_line(&lcd, 0, "Sensor read ERROR");
-                lcd_write_line(&lcd, 1, "Check connection");
-            }
-        //     if (!sd_logger_write(time_s, pressure, lux_reading.lux_value))
-        //     {
-        //         printf("Failed to write to SD card\n");
-        //     }
-        //     else
-        //     {
-        //         printf("Data written to SD card\n");
-        //     }
-        //     sleep_until(next_sample_t);
-         }
-    }
 }
