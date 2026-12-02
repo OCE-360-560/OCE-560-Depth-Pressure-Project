@@ -6,11 +6,6 @@
 #include "hardware/i2c.h"
 #include "hardware/pwm.h"
 #include <stdint.h>
-#include "tf_card.h"
-#include "light_sensor.h"
-#include "pressure_sensor.h"
-#include "push_button.h"
-#include "sd_card_reader.h" // SD card logging
 #include "hardware/i2c.h"
 #include "bno08x.h"
 #include "air530.h"

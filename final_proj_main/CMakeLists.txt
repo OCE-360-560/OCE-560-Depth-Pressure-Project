@@ -42,10 +42,6 @@ add_subdirectory(lib/air530)
 # Add executable. Default name is the project name, version 0.1
 
 add_executable(final_proj_main final_proj_main.c 
-light_sensor.c 
-sd_card_reader.c 
-pressure_sensor.c 
-push_button.c
 LCD.c
 i2c.c)
 
