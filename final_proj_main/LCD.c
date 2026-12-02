@@ -4,6 +4,13 @@
 #include <stdio.h>
 #include <stdint.h>
 #include "pico/stdlib.h"
+#include "i2c.h"
+
+
+
+#define I2C_PORT        i2c0
+#define I2C_SDA         16
+#define I2C_SCL         17
 
 // PCF8574 pin assignments
 #define PCF_RS       0x01
@@ -13,16 +20,34 @@
 
 #define PCF_DATA     0xF0
 
+
+#define LCD_CLR             0x01
+#define LCD_HOME            0x02
+
+#define LCD_ENTRY_MODE      0x04
+#define LCD_ENTRY_INC       0x02
+#define LCD_ENTRY_SHIFT     0x01
+
+#define LCD_ON_CTRL         0x08
+#define LCD_ON_DISPLAY      0x04
+#define LCD_ON_CURSOR       0x02
+#define LCD_ON_BLINK        0x01
+
+#define LCD_MOVE            0x10
+#define LCD_MOVE_DISP       0x08
+#define LCD_MOVE_RIGHT      0x04
+
+#define LCD_FUNCTION        0x20
+#define LCD_FUNCTION_2LINES 0x08
+
+#define LCD_CGRAM           0x40
+#define LCD_DDRAM           0x80
+
 // Send one byte to PCF8574
 static void pcf_write(lcd_t *lcd, uint8_t data)
 {
     i2c_write_blocking(
-        lcd->i2c,
-        lcd->address,
-        &data,
-        1,
-        false
-    );
+        I2C_PORT, lcd->address, &data, 1, false);
 }
 
 // Generate LCD enable pulse
@@ -226,9 +251,8 @@ void lcd_custom_char(lcd_t *lcd, uint location, const uint8_t charmap[8])
 }
 
 // Initialize LCD and I2C
-void lcd_init(lcd_t *lcd, i2c_t *i2c, uint8_t address, uint columns, uint lines)
+void lcd_init(lcd_t *lcd, i2c_t *i2c, uint8_t address, uint8_t columns, uint8_t lines)
 {
-    lcd->i2c = i2c;
     lcd->address = address;
     lcd->sda_pin = i2c->SDA;
     lcd->scl_pin = i2c->SCL;
@@ -243,18 +267,7 @@ void lcd_init(lcd_t *lcd, i2c_t *i2c, uint8_t address, uint columns, uint lines)
 
     if (lcd->columns == 0 || lcd->lines == 0) {
         return;
-    }
-
-    // Initialize I2C
-    // i2c_init(i2c, 100000);
-
-    // gpio_set_function(sda, GPIO_FUNC_I2C);
-    // gpio_set_function(scl, GPIO_FUNC_I2C);
-
-    // gpio_pull_up(sda);
-    // gpio_pull_up(scl);
-
-    // sleep_ms(50);
+    };
 
     // Turn backlight on
     pcf_write(lcd, PCF_BL);

@@ -6,31 +6,11 @@
 #include "hardware/i2c.h"
 #include <stdint.h>
 #include <stdbool.h>
-
-#define LCD_CLR             0x01
-#define LCD_HOME            0x02
-
-#define LCD_ENTRY_MODE      0x04
-#define LCD_ENTRY_INC       0x02
-#define LCD_ENTRY_SHIFT     0x01
-
-#define LCD_ON_CTRL         0x08
-#define LCD_ON_DISPLAY      0x04
-#define LCD_ON_CURSOR       0x02
-#define LCD_ON_BLINK        0x01
-
-#define LCD_MOVE            0x10
-#define LCD_MOVE_DISP       0x08
-#define LCD_MOVE_RIGHT      0x04
-
-#define LCD_FUNCTION        0x20
-#define LCD_FUNCTION_2LINES 0x08
-
-#define LCD_CGRAM           0x40
-#define LCD_DDRAM           0x80
+#include "i2c.h"
 
 typedef struct {
     i2c_inst_t *i2c;
+    
     uint8_t address;
     uint sda_pin;
     uint scl_pin;
@@ -49,7 +29,7 @@ typedef struct {
 //               uint sda, uint scl,
 //               uint8_t address,
 //               uint columns, uint lines);
-void lcd_init(lcd_t *lcd, i2c_inst_t *i2c, uint8_t address, uint columns, uint lines);
+void lcd_init(lcd_t *lcd, i2c_t *i2c, uint8_t address, uint8_t columns, uint8_t lines);
 void lcd_clear(lcd_t *lcd);
 void lcd_home(lcd_t *lcd);
 

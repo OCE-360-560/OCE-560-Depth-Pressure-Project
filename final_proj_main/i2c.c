@@ -15,7 +15,7 @@
 #define SCAN_TIMEOUT_US 10000
 
 /** Set up the I2C bus that the IMU (and later the INA219) share. */
-static void I2C_Init(i2c_t *i2c)
+void I2C_Init(i2c_t *i2c)
 {
     i2c_init(I2C_PORT, I2C_HZ);
 
@@ -25,9 +25,8 @@ static void I2C_Init(i2c_t *i2c)
     gpio_pull_up(I2C_SDA);
     gpio_pull_up(I2C_SCL);
 
-    i2c->PORT = I2C_PORT;
+    // i2c->PORT = I2C_PORT;
     i2c->SDA = I2C_SDA; 
     i2c->SCL = I2C_SCL;
     i2c->HZ = I2C_HZ;
-    return i2c;
 }

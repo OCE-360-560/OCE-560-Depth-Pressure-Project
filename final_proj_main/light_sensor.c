@@ -38,7 +38,7 @@ bool light_sensor_init(veml7700_sensor_t *light_sensor)
     // gpio_pull_up(I2C_SDA_PIN);
     // gpio_pull_up(I2C_SCL_PIN);
 
-    int status = veml7700_init(&light_sensor, I2C_PORT, I2C_SDA, I2C_SCL, I2C_HZ);
+    int status = veml7700_init(light_sensor, I2C_PORT, I2C_SDA, I2C_SCL, I2C_HZ);
 
     if (status != VEML7700_OK) {
         printf("VEML7700 initialization error: %d\n", status);
@@ -48,10 +48,10 @@ bool light_sensor_init(veml7700_sensor_t *light_sensor)
     }}
 
 // Read device ID (optional)
-void device_id(float *status, veml7700_sensor_t *light_sensor ) 
+void read_sensor_device_id(veml7700_sensor_t *light_sensor)
 {
 uint16_t device_id;
-status = veml7700_read_device_id(&light_sensor, &device_id);
+int status = veml7700_read_device_id(light_sensor, &device_id);
 if (status == VEML7700_OK)
 {
     printf("Device ID: 0x%04X\n", device_id);
@@ -67,7 +67,7 @@ bool read_light_sensor(lux_reading *lux_sensor, veml7700_sensor_t *light_sensor 
     uint16_t white_raw=lux_sensor->white_raw;
 
 // Read ambient light in lux
-        float status = veml7700_read_lux(&light_sensor, &lux_value);
+        float status = veml7700_read_lux(light_sensor, &lux_value);
         if (status == VEML7700_OK) {
             printf("Ambient light: %.4f lx\n", lux_value);
         } else {
@@ -75,7 +75,7 @@ bool read_light_sensor(lux_reading *lux_sensor, veml7700_sensor_t *light_sensor 
         }
 
         // Read raw ALS value (optional)
-        status = veml7700_read_als(&light_sensor, &als_raw);
+        status = veml7700_read_als(light_sensor, &als_raw);
         if (status == VEML7700_OK) {
             printf("Raw ALS: %u\n", als_raw);
         } else {
@@ -83,7 +83,7 @@ bool read_light_sensor(lux_reading *lux_sensor, veml7700_sensor_t *light_sensor 
         }
 
         // Read raw White channel value (optional)
-        status = veml7700_read_white(&light_sensor, &white_raw);
+        status = veml7700_read_white(light_sensor, &white_raw);
         if (status == VEML7700_OK) {
             printf("Raw White: %u\n", white_raw);
         } else {

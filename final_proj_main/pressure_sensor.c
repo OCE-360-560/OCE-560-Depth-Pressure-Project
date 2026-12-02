@@ -11,6 +11,8 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 #include <stdint.h>
 #include <stdbool.h>
 #include "lps28dfw_reg.h"
+#include "i2c.h"
+
 
 
 /* -------------------------------
@@ -40,6 +42,8 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 
 #define LPS28_ID        0xB4
 
+#define I2C_PORT        i2c0
+
 // #define PRESS_READY     0x01
 
 /* -------------------------------
@@ -47,16 +51,16 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 -------------------------------- */
 
 /* Read sensor registers */
-bool LPS28_ReadRegisters(uint8_t reg, uint8_t *data, uint8_t length, i2c_t *i2c)
+bool LPS28_ReadRegisters(uint8_t reg, uint8_t *data, uint8_t length)
 {
     int result;
 
-    result = i2c_write_blocking( i2c->PORT, LPS28_ADDRESS, &reg, 1, true);
+    result = i2c_write_blocking(I2C_PORT, LPS28_ADDRESS, &reg, 1, true);
 
     if (result < 0)
         return false;
 
-    result = i2c_read_blocking(i2c->PORT, LPS28_ADDRESS, data, length, false);
+    result = i2c_read_blocking(I2C_PORT, LPS28_ADDRESS, data, length, false);
 
     return result == length;
 }
@@ -69,7 +73,7 @@ bool LPS28_WriteRegister(uint8_t reg, uint8_t value)
     buffer[0] = reg;
     buffer[1] = value;
 
-    return i2c_write_blocking( I2C_PORT, LPS28_ADDRESS, buffer, 2, false) == 2;
+    return i2c_write_blocking(I2C_PORT, LPS28_ADDRESS, buffer, 2, false) == 2;
 }
 
 /* Read one register */
@@ -77,7 +81,7 @@ uint8_t LPS28_ReadRegister(uint8_t reg)
 {
     uint8_t data = 0;
 
-    LPS28_ReadRegisters(reg, &data, 1, &i2c);
+    LPS28_ReadRegisters(reg, &data, 1);
 
     return data;
 }
@@ -136,7 +140,7 @@ float LPS28_ReadPressure(void)
     uint8_t data[3];
     uint32_t raw_pressure;
 
-    if (!LPS28_ReadRegisters(PRESS_OUT, data, 3, &i2c))
+    if (!LPS28_ReadRegisters(PRESS_OUT, data, 3))
         return -1.0f;
 
     raw_pressure = ((uint32_t)data[2] << 16) | ((uint32_t)data[1] << 8)  | ((uint32_t)data[0]);

@@ -32,6 +32,9 @@
 #define LCD_ADDRESS 0x27
 #define SENSOR_ADDRESS 0x5C
 
+#define LOG_HEADER "time_s, pressure, lux\r\n"
+#define PATH "Pressure Sensor Data.csv" // file name on the SD card
+
 // Write a complete 16-character LCD line
 static void lcd_write_line(lcd_t *lcd, uint row, const char *text)
 {
@@ -48,8 +51,16 @@ int main()
     sleep_ms(2000); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
-    i2c_t i2c;
+    i2c_t i2c={0};
     I2C_Init(&i2c);
+
+    sd_logger_init(); // initialize the SD card and SPI pins
+    if (!sd_logger_open(PATH, LOG_HEADER))
+    {
+        printf("# SD open failed\r\n");
+        halt();
+    }
+
     // Light sensor state structure initialization
     veml7700_sensor_t light_sensor;
     lux_reading lux_reading;
@@ -123,12 +134,22 @@ int main()
                        pressure);
                 printf("----------------------\n");
 
-                lcd_write_line(&lcd, 0, pressure_text);            }
+                lcd_write_line(&lcd, 0, pressure_text);
+            }
             else
             {
                 lcd_write_line(&lcd, 0, "Sensor read ERROR");
                 lcd_write_line(&lcd, 1, "Check connection");
             }
-        }
+        //     if (!sd_logger_write(time_s, pressure, lux_reading.lux_value))
+        //     {
+        //         printf("Failed to write to SD card\n");
+        //     }
+        //     else
+        //     {
+        //         printf("Data written to SD card\n");
+        //     }
+        //     sleep_until(next_sample_t);
+         }
     }
 }

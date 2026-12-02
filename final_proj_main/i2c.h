@@ -13,13 +13,13 @@
 
 /** One orientation reading. Angles in degrees; the quaternion is unitless. */
 typedef struct {
-  uint8_t PORT; 
+  // i2c_inst_t * PORT; 
   uint8_t SDA;
   uint8_t SCL;
   uint32_t HZ;
 } i2c_t;
 
-static void I2C_Init(i2c_t *i2c);
+void I2C_Init(i2c_t *i2c);
 
 
 #endif
