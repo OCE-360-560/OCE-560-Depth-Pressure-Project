@@ -24,7 +24,7 @@
 #define STATUS_REG 0x27
 #define PRESS_READY 0x01
 
-#define LCD_ADDRESS 0x27
+#define LCD_ADDRESS 0x20
 #define SENSOR_ADDRESS 0x5C
 
 #define LOG_HEADER "time_s, pressure, lux\r\n"
@@ -39,17 +39,28 @@ static void lcd_write_line(lcd_t *lcd, uint row, const char *text)
     lcd_puts(lcd, line);
 }
 
+static void scan_bus(void){
+    printf("I2c scan:\n");
+    for (int address = 0x08; address < 0x78; address++){
+        uint8_t ignored;
+        if(i2c_read_timeout_us(i2c0,address,&ignored,1,false,10000) >= 0){
+            printf("0x%02X \n",address);
+        }
+    }
+    printf("\r\n");
+}
+
 int main()
 {
     // Initialize standard I/O (for printf)
     stdio_init_all();
-    sleep_ms(2000); // Delay to allow terminal to open
+    sleep_ms(1000); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
     i2c_t i2c={0};
     I2C_Init(&i2c);
 
-
+    //scan_bus();
     // LCD configuration (newer)
     lcd_t lcd;
 
@@ -58,9 +69,13 @@ int main()
     lcd_clear(&lcd);
 
     lcd_write_line(&lcd, 0, "Starting system");
-    sleep_ms(2000);
-    lcd_write_line(&lcd, 1, "Please wait...");
-    sleep_ms(2000);
+    lcd_write_line(&lcd, 1, "   What's this?");
+    while(true){
+        lcd_write_line(&lcd, 0, "       OwO");
+        sleep_ms(2000);
+        lcd_write_line(&lcd, 0, "       vwv");
+        sleep_ms(300);
+    }
 
     lcd_clear(&lcd);
 }
