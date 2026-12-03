@@ -51,10 +51,17 @@ int main()
     sleep_ms(2000); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
+    // Push button?
+    pico_led_init();
+
+
+    // Initialize I2C for the light sensor and LCD
     i2c_t i2c={0};
     I2C_Init(&i2c);
 
-    sd_logger_init(); // initialize the SD card and SPI pins
+
+    // initialize the SD card and SPI pins
+    sd_logger_init(); 
     if (!sd_logger_open(PATH, LOG_HEADER))
     {
         printf("# SD open failed\r\n");
@@ -64,18 +71,19 @@ int main()
     // Light sensor state structure initialization
     veml7700_sensor_t light_sensor;
     lux_reading lux_reading;
-
     float status_lux = light_sensor_init(&light_sensor);
     device_id(&status_lux, &light_sensor);
 
     // Power on the sensor (it's enabled by default after init, but can be toggled)
     veml7700_power_on(&light_sensor);
-
     sleep_ms(1000); // Short pause after power on
+
 
     // Pressure sensor initialization
     uint8_t status_pres;
-    float pressure;
+    // float pressure;
+    float pressure[10]; ;
+
     char pressure_text[17];
     printf("\nLPS28 Test\n");
     sleep_ms(100);
@@ -91,7 +99,9 @@ int main()
     }
     printf("LPS28 sensor found!\n");
 
-    // LCD configuration (newer)
+    
+    
+    // LCD configuration
     lcd_t lcd;
 
     // Initialize LCD using I2C0
@@ -112,6 +122,7 @@ int main()
 
     lcd_clear(&lcd);
 
+
     while (true)
     {
         // Read in both ambient light and ALS light
@@ -125,13 +136,22 @@ int main()
         if (status_pres & PRESS_READY)
         {
             /* Read pressure */
-            pressure = LPS28_ReadPressure();
+            for (int ii = 0; ii < 10; ii++){
+            pressure[ii] = LPS28_ReadPressure();
+            }
+            
+            float sum = 0.0f;
+            for (int jj = 0; jj < 10; jj++) {
+                sum += pressure[jj];
+            }
+
+            float pressure_avg = sum / 10.0f;
 
             /* Print measurements */
-            if (pressure >= 0.0f)
+            if (pressure_avg >= 0.0f)
             {
                 printf("Pressure (hPa): %.2f\n",
-                       pressure);
+                       pressure_avg);
                 printf("----------------------\n");
 
                 lcd_write_line(&lcd, 0, pressure_text);
@@ -151,5 +171,6 @@ int main()
         //     }
         //     sleep_until(next_sample_t);
          }
+                     sleep_ms(1000);
     }
 }

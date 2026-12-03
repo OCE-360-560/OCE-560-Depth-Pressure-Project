@@ -87,18 +87,6 @@ uint8_t LPS28_ReadRegister(uint8_t reg)
 }
 
 /* -------------------------------
-   Initialize I2C
--------------------------------- */
-// void I2C_Init(void)
-// {
-//     i2c_init(I2C_PORT, 400000);
-//     gpio_set_function(I2C_SDA, GPIO_FUNC_I2C);
-//     gpio_set_function(I2C_SCL, GPIO_FUNC_I2C);
-//     gpio_pull_up(I2C_SDA);
-//     gpio_pull_up(I2C_SCL);
-// }
-
-/* -------------------------------
    Initialize LPS28 Sensor
 -------------------------------- */
 bool LPS28_Init(void)
@@ -149,80 +137,3 @@ float LPS28_ReadPressure(void)
     */
     return (float)raw_pressure / 2048.0f;
 }
-
-
-/* -------------------------------
-   Main Program
--------------------------------- */
-
-// int main(void)
-// {
-//     // Moved to final_proj_main
-
-//     /* uint8_t status;
-
-//     float pressure;
-//     float temperature;
-
-//     /* Initialize USB serial */
-// /*     stdio_init_all();
-
-//     sleep_ms(2000);
-
-//     printf("\nLPS28 Test\n");
-
-//     /* Initialize I2C 
-//     I2C_Init();
-
-//     sleep_ms(100); */
-
-//     /* Initialize sensor */
-//     /* if (!LPS28_Init())
-//     {
-//         printf("Failed to find LPS28 sensor!\n");
-
-//         while (1)
-//         {
-//             sleep_ms(100);
-//         }
-//     }  */
-
-//     // printf("LPS28 sensor found!\n");
-
-//     /* Main measurement loop */
-//     // while (1)
-//     // {
-//     //     /* Check pressure data-ready flag */
-//     //     status = LPS28_ReadRegister(STATUS_REG);
-
-//     //     if (status & PRESS_READY)
-//     //     {
-//     //         /* Read pressure */
-//     //         pressure = LPS28_ReadPressure();
-
-//     //         /* Read temperature */
-//     //         temperature = LPS28_ReadTemperature();
-
-//     //         /* Print measurements */
-//     //         if (pressure >= 0.0f &&
-//     //             temperature != -999.0f)
-//     //         {
-//     //             printf("Pressure (hPa): %.2f\n",
-//     //                    pressure);
-
-//     //             printf("Temperature (C): %.2f\n",
-//     //                    temperature);
-
-//     //             printf("----------------------\n");
-//     //         }
-//     //     }
-
-//     //     sleep_ms(10);
-//     }
-
-//     return 0;
-// }
-
-
-
-
