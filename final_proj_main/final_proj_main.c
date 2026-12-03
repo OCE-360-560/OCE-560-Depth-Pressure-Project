@@ -27,7 +27,7 @@
 #define LCD_ADDRESS 0x20
 #define SENSOR_ADDRESS 0x5C
 
-#define LOG_HEADER "time_s, pressure, lux\r\n"
+#define LOG_HEADER "run, time_s, pressure, lux\r\n"
 #define PATH "Pressure Sensor Data.csv" // file name on the SD card
 
 // Write a complete 16-character LCD line
