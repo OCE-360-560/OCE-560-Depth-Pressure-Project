@@ -48,7 +48,7 @@ bool light_sensor_init(veml7700_sensor_t *light_sensor)
     }}
 
 // Read device ID (optional)
-void read_sensor_device_id(veml7700_sensor_t *light_sensor)
+void device_id(veml7700_sensor_t *light_sensor)
 {
 uint16_t device_id;
 int status = veml7700_read_device_id(light_sensor, &device_id);
@@ -89,7 +89,7 @@ bool read_light_sensor(lux_reading *lux_sensor, veml7700_sensor_t *light_sensor 
         } else {
             printf("White read error: %d\n", status);
         }
-
+        lux_sensor->lux_value = lux_value;
         printf("----\n");
         return status;
 }

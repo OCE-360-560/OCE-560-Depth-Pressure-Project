@@ -9,8 +9,6 @@
 #include "tf_card.h"
 #include "light_sensor.h"
 #include "pressure_sensor.h"
-#include "push_button.h"
-#include "sd_card_reader.h" // SD card logging
 #include "hardware/i2c.h"
 #include "bno08x.h"
 #include "air530.h"
@@ -29,8 +27,8 @@
 #define STATUS_REG 0x27
 #define PRESS_READY 0x01
 
-#define LCD_ADDRESS 0x27
-#define SENSOR_ADDRESS 0x5C
+#define LCD_ADDRESS 0x20
+#define DEPTH_SENSOR_ADDRESS 0x5C
 
 #define LOG_HEADER "time_s, pressure, lux\r\n"
 #define PATH "Pressure Sensor Data.csv" // file name on the SD card
@@ -54,19 +52,12 @@ int main()
     i2c_t i2c={0};
     I2C_Init(&i2c);
 
-    sd_logger_init(); // initialize the SD card and SPI pins
-    if (!sd_logger_open(PATH, LOG_HEADER))
-    {
-        printf("# SD open failed\r\n");
-        halt();
-    }
 
     // Light sensor state structure initialization
     veml7700_sensor_t light_sensor;
     lux_reading lux_reading;
 
     float status_lux = light_sensor_init(&light_sensor);
-    device_id(&status_lux, &light_sensor);
 
     // Power on the sensor (it's enabled by default after init, but can be toggled)
     veml7700_power_on(&light_sensor);
@@ -77,6 +68,7 @@ int main()
     uint8_t status_pres;
     float pressure;
     char pressure_text[17];
+    char lux_text[17];
     printf("\nLPS28 Test\n");
     sleep_ms(100);
 
@@ -100,6 +92,7 @@ int main()
 
     lcd_write_line(&lcd, 0, "Starting system");
     lcd_write_line(&lcd, 1, "Please wait...");
+    sleep_ms(1000);
 
     // Initialize pressure sensor
     //    if (!lps28dfw_init(i2c0, SENSOR_ADDRESS))
@@ -108,6 +101,10 @@ int main()
         lcd_clear(&lcd);
         lcd_write_line(&lcd, 0, "Sensor ERROR");
         lcd_write_line(&lcd, 1, "Check wiring");
+        while (1)
+        {
+            sleep_ms(100);
+        }
     }
 
     lcd_clear(&lcd);
@@ -116,11 +113,13 @@ int main()
     {
         // Read in both ambient light and ALS light
         status_lux = read_light_sensor(&lux_reading, &light_sensor);
-        sleep_ms(1000); // Wait 1 second before next reading
+        sleep_ms(500); // Wait 1 second before next reading
 
         // Pressure Sensor readings
         /* Check pressure data-ready flag */
         status_pres = LPS28_ReadRegister(STATUS_REG);
+        snprintf(lux_text, 17, "%.2f lux",lux_reading.lux_value);
+        lcd_write_line(&lcd,1,lux_text);
 
         if (status_pres & PRESS_READY)
         {
@@ -133,7 +132,7 @@ int main()
                 printf("Pressure (hPa): %.2f\n",
                        pressure);
                 printf("----------------------\n");
-
+                snprintf(pressure_text, 17, "%.2f hPa",pressure);
                 lcd_write_line(&lcd, 0, pressure_text);
             }
             else
