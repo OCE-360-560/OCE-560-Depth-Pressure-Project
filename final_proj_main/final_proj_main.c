@@ -54,13 +54,13 @@ int main()
 {
     // Initialize standard I/O (for printf)
     stdio_init_all();
-    sleep_ms(1000); // Delay to allow terminal to open
+    sleep_ms(2000); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
     i2c_t i2c={0};
     I2C_Init(&i2c);
 
-    //scan_bus();
+    scan_bus();
     // LCD configuration (newer)
     lcd_t lcd;
 
@@ -68,7 +68,6 @@ int main()
     lcd_init(&lcd, &i2c, LCD_ADDRESS, 16, 2);
     lcd_clear(&lcd);
 
-    lcd_write_line(&lcd, 0, "Starting system");
     lcd_write_line(&lcd, 1, "   What's this?");
     while(true){
         lcd_write_line(&lcd, 0, "       OwO");
