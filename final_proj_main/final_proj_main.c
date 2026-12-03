@@ -54,7 +54,7 @@ int main()
 {
     // Initialize standard I/O (for printf)
     stdio_init_all();
-    sleep_ms(2000); // Delay to allow terminal to open
+    sleep_ms(5000); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
     i2c_t i2c={0};
