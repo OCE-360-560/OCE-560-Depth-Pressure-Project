@@ -2,8 +2,6 @@
 link code is used from for the light sensor:
 GitHub - JonaszPocwiardowski/veml7700-pico-library: C library for the VEML7700 ambient light sensor on Raspberry Pi Pico. · GitHub
 
-
-
 */
 #include <stdio.h>
 #include <stdint.h>

@@ -11,7 +11,6 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"
-#include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "lps28dfw_reg.h"

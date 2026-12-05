@@ -6,6 +6,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+
 # Initialise pico_sdk from installed location
 # (note this can come from environment, CMake cache etc)
 
@@ -42,12 +43,14 @@ add_subdirectory(lib/air530)
 # Add executable. Default name is the project name, version 0.1
 
 add_executable(final_proj_main final_proj_main.c 
+i2c.c
+LCD.c
 light_sensor.c 
-sd_card_reader.c 
+lps28dfw_reg.c 
 pressure_sensor.c 
 push_button.c
-LCD.c
-i2c.c)
+sd_card_reader.c
+VEML7700.c)
 
 pico_set_program_name(final_proj_main "final_proj_main")
 pico_set_program_version(final_proj_main "0.1")
@@ -60,7 +63,7 @@ pico_enable_stdio_usb(final_proj_main 1)
 target_link_libraries(final_proj_main
     pico_stdlib hardware_sync
     hardware_adc hardware_spi pico_fatfs hardware_i2c 
-    bno08x air530 hardware_uart  hardware_pwm)
+    bno08x air530 hardware_uart  hardware_pwm hardware_gpio)
 
 # Add the standard include files to the build
 target_include_directories(final_proj_main PRIVATE
@@ -68,4 +71,3 @@ target_include_directories(final_proj_main PRIVATE
 )
 
 pico_add_extra_outputs(final_proj_main)
-

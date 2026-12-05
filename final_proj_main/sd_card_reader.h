@@ -6,6 +6,14 @@
  *   path:   file name on the card, e.g. "log.csv"
  *   header: written first, only if the file is new
  * Returns false if the card or file can't be opened. */
+
+#include "pico/stdlib.h"
+#include "hardware/spi.h"
+#include "hardware/gpio.h"
+#include "hardware/adc.h"
+#include "hardware/spi.h"
+#include "tf_card.h" // pico_fatfs: SD card pins and clock
+
 void sd_logger_init(void);
 void halt(void);
 

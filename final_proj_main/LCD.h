@@ -8,6 +8,10 @@
 #include <stdbool.h>
 #include "i2c.h"
 
+#include "veml7700.h" // Include the library header"
+#include "hardware/clocks.h"
+#include "hardware/sync.h"
+
 typedef struct {
     i2c_inst_t *i2c;
     

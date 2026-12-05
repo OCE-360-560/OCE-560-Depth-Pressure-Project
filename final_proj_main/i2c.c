@@ -1,8 +1,5 @@
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"
-#include <stdio.h>
-#include <stdint.h>
-#include <stdbool.h>
 #include "i2c.h"
 
 

@@ -1,23 +1,25 @@
 #include <stdio.h>
 #include "pico/stdlib.h"
+#include <stdint.h>
+
 #include "hardware/gpio.h"
 #include "hardware/adc.h"
 #include "hardware/spi.h"
 #include "hardware/i2c.h"
 #include "hardware/pwm.h"
-#include <stdint.h>
+#include "hardware/uart.h"
+#
+#include "bno08x.h"
+#include "air530.h"
+
 #include "tf_card.h"
 #include "light_sensor.h"
 #include "pressure_sensor.h"
 #include "push_button.h"
 #include "sd_card_reader.h" // SD card logging
-#include "hardware/i2c.h"
-#include "bno08x.h"
-#include "air530.h"
-#include "pico/stdlib.h"
-#include "lcd.h"
-#include "pico/stdlib.h"
-#include "lcd.h"
+#include "LCD.h"
+#include "VEML7700.h"
+#include "lps28dfw_reg.h"
 #include "i2c.h"
 
 // #include "VEML7700.h"
@@ -135,7 +137,7 @@ int main()
 
         if (status_pres & PRESS_READY)
         {
-            /* Read pressure */
+             /* Read pressure */
             for (int ii = 0; ii < 10; ii++){
             pressure[ii] = LPS28_ReadPressure();
             }
@@ -160,7 +162,29 @@ int main()
             {
                 lcd_write_line(&lcd, 0, "Sensor read ERROR");
                 lcd_write_line(&lcd, 1, "Check connection");
-            }
+            } 
+
+
+            // Pressur no averaging 
+             /* Read pressure */
+            // pressure = LPS28_ReadPressure();
+            // // }
+//
+            // /* Print measurements */
+            // if (pressure >= 0.0f)
+            // {
+            //     printf("Pressure (hPa): %.2f\n",
+            //            pressure);
+            //     printf("----------------------\n");
+//
+            //     lcd_write_line(&lcd, 0, pressure_text);
+            // }
+            // else
+            // {
+            //     lcd_write_line(&lcd, 0, "Sensor read ERROR");
+            //     lcd_write_line(&lcd, 1, "Check connection");
+            // }
+
         //     if (!sd_logger_write(time_s, pressure, lux_reading.lux_value))
         //     {
         //         printf("Failed to write to SD card\n");
