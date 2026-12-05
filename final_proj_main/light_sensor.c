@@ -46,7 +46,7 @@ bool light_sensor_init(veml7700_sensor_t *light_sensor)
     }}
 
 // Read device ID (optional)
-void read_sensor_device_id(veml7700_sensor_t *light_sensor)
+bool read_sensor_device_id(veml7700_sensor_t *light_sensor)
 {
 uint16_t device_id;
 int status = veml7700_read_device_id(light_sensor, &device_id);
@@ -54,6 +54,7 @@ if (status == VEML7700_OK)
 {
     printf("Device ID: 0x%04X\n", device_id);
 } 
+return (status == VEML7700_OK);
 }
 
 

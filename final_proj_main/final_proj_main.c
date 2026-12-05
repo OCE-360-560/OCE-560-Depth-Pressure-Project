@@ -38,13 +38,13 @@
 #define PATH "Pressure Sensor Data.csv" // file name on the SD card
 
 // Write a complete 16-character LCD line
-static void lcd_write_line(lcd_t *lcd, uint row, const char *text)
+/* static void lcd_write_line(lcd_t *lcd, uint row, const char *text)
 {
     char line[17];
     snprintf(line, sizeof(line), "%-16.16s", text);
     lcd_move_to(lcd, 0, row);
     lcd_puts(lcd, line);
-}
+} */
 
 int main()
 {
@@ -74,7 +74,7 @@ int main()
     veml7700_sensor_t light_sensor;
     lux_reading lux_reading;
     float status_lux = light_sensor_init(&light_sensor);
-    device_id(&status_lux, &light_sensor);
+    int status_id= read_sensor_device_id(&light_sensor);
 
     // Power on the sensor (it's enabled by default after init, but can be toggled)
     veml7700_power_on(&light_sensor);
@@ -104,7 +104,7 @@ int main()
     
     
     // LCD configuration
-    lcd_t lcd;
+    /* lcd_t lcd;
 
     // Initialize LCD using I2C0
     lcd_init(&lcd, &i2c, LCD_ADDRESS, 16, 2);
@@ -122,7 +122,7 @@ int main()
         lcd_write_line(&lcd, 1, "Check wiring");
     }
 
-    lcd_clear(&lcd);
+    lcd_clear(&lcd); */
 
 
     while (true)
@@ -156,13 +156,13 @@ int main()
                        pressure_avg);
                 printf("----------------------\n");
 
-                lcd_write_line(&lcd, 0, pressure_text);
+                // lcd_write_line(&lcd, 0, pressure_text);
             }
-            else
+            /* else
             {
                 lcd_write_line(&lcd, 0, "Sensor read ERROR");
                 lcd_write_line(&lcd, 1, "Check connection");
-            } 
+            }  */
 
 
             // Pressur no averaging 

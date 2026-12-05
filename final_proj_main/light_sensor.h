@@ -22,7 +22,9 @@ typedef struct {
 bool light_sensor_init(veml7700_sensor_t *light_sensor);
 
 // Read device ID (optional)
-bool device_id(float *status, veml7700_sensor_t *light_sensor);
+// bool device_id(float *status, veml7700_sensor_t *light_sensor);
+bool read_sensor_device_id( veml7700_sensor_t *light_sensor);
+
 
 bool read_light_sensor(lux_reading *lux_sensor, veml7700_sensor_t *light_sensor);
 
