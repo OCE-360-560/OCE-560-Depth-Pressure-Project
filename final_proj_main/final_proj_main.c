@@ -151,11 +151,17 @@ int main()
 
             float pressure_avg = sum / 10.0f;
 
+            float temperature = LPS28_ReadTemperature();
+
             /* Print measurements */
             if (pressure_avg >= 0.0f)
             {
                 printf("Pressure (hPa): %.2f\n",
                        pressure_avg);
+                printf("----------------------\n");
+                
+                printf("Temperature (°C): %.2f\n",
+                       temperature);
                 printf("----------------------\n");
 
                 // lcd_write_line(&lcd, 0, pressure_text);

@@ -137,3 +137,18 @@ float LPS28_ReadPressure(void)
     */
     return (float)raw_pressure / 2048.0f;
 }
+
+float LPS28_ReadTemperature(void)
+{
+    uint8_t data[2];
+    int16_t raw_temperature;
+
+    if (!LPS28_ReadRegisters(TEMP_OUT, data, 2))
+        return -999.0f;
+
+    raw_temperature = (int16_t)(((uint16_t)data[1] << 8) | data[0] );
+
+    /* Resolution = 0.01 degrees C */
+
+    return (float)raw_temperature * 0.01f;
+}
