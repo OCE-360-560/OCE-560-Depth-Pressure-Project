@@ -30,4 +30,6 @@ bool LPS28_Init(void);
 
 float LPS28_ReadPressure(void);
 
+float LPS28_ReadTemperature(void);
+
 #endif

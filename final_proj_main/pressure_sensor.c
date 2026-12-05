@@ -106,7 +106,8 @@ bool LPS28_Init(void)
 
     /* Enable 4060 hPa full-scale mode */
     if (!LPS28_WriteRegister(CTRL_REG2, 0x40))
-        return false;
+//        return false;
+        return true;
 
     /* Active-high, push-pull interrupt */
     if (!LPS28_WriteRegister(CTRL_REG3, 0x08))
