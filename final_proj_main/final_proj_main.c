@@ -140,6 +140,8 @@ int main()
              /* Read pressure */
             for (int ii = 0; ii < 10; ii++){
             pressure[ii] = LPS28_ReadPressure();
+            sleep_ms(100); 
+
             }
             
             float sum = 0.0f;
