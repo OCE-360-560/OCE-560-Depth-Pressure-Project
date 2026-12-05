@@ -18,12 +18,6 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 /* -------------------------------
    LPS28 Configuration
 -------------------------------- */
-
-
-// #define I2C_PORT        i2c0
-// #define I2C_SDA         16
-// #define I2C_SCL         17
-// 100 kHz, not 400
 #define I2C_HZ (100 * 1000)
 #define SCAN_TIMEOUT_US 10000
 
@@ -89,6 +83,20 @@ uint8_t LPS28_ReadRegister(uint8_t reg)
 /* -------------------------------
    Initialize LPS28 Sensor
 -------------------------------- */
+void lps28dfw_init_1260hpa(void) {
+    // CTRL_REG2 (0x11):
+    // Bit 6 (FS_MODE) = 0 -> 1260 hPa full scale (Mode 1)
+    // Bit 3 (BDU)     = 1 -> Block Data Update enabled
+    uint8_t ctrl2 = (0 << 6) | (1 << 3);
+    LPS28_WriteRegister(CTRL_REG2, ctrl2);
+
+    // CTRL_REG1 (0x10):
+    // ODR[3:0] = 0011 (10 Hz) shifted to bits 6:3 -> 0x18
+    // AVG[2:0] = 000  (4 samples) in bits 2:0     -> 0x00
+    uint8_t ctrl1 = (0x03 << 3) | 0x00;
+    LPS28_WriteRegister(CTRL_REG1, ctrl1);
+}
+
 bool LPS28_Init(void)
 {
     uint8_t sensor_id;
@@ -106,8 +114,7 @@ bool LPS28_Init(void)
 
     /* Enable 4060 hPa full-scale mode */
     if (!LPS28_WriteRegister(CTRL_REG2, 0x40))
-//        return false;
-        return true;
+        return false;
 
     /* Active-high, push-pull interrupt */
     if (!LPS28_WriteRegister(CTRL_REG3, 0x08))
@@ -117,6 +124,11 @@ bool LPS28_Init(void)
     if (!LPS28_WriteRegister(CTRL_REG4, 0x20))
         return false;
 
+
+    // Added to potentially fix issue with pressure being to high by changing 
+    // The full-scale mode to 1260 hPa. This is done by setting the FS_MODE bit in CTRL_REG2 to 0.---- 12/5/26
+    lps28dfw_init_1260hpa();
+    
     return true;
 }
 
@@ -136,7 +148,9 @@ float LPS28_ReadPressure(void)
     /* FS_MODE = 1:
        Resolution = 1/2048 hPa per LSB
     */
-    return (float)raw_pressure / 2048.0f;
+    // return (float)raw_pressure / 2048.0f;
+    return (float)raw_pressure / 4096.0f; // for 1260 hPa scale mode, resolution is 1/4096 hPa per LSB
+
 }
 
 float LPS28_ReadTemperature(void)

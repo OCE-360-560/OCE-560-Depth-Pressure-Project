@@ -21,6 +21,8 @@ i2c_t i2c;
 
 bool LPS28_ReadRegisters(uint8_t reg, uint8_t *data, uint8_t length, i2c_t *i2c);
 
+void lps28dfw_init_1260hpa(void);
+
 bool LPS28_WriteRegister(uint8_t reg, uint8_t value);
 
 /* Read one register */
