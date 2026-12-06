@@ -8,7 +8,7 @@
 #include "hardware/i2c.h"
 #include "hardware/pwm.h"
 #include "hardware/uart.h"
-#
+
 #include "bno08x.h"
 #include "air530.h"
 
@@ -22,8 +22,6 @@
 #include "lps28dfw_reg.h"
 #include "i2c.h"
 
-// #include "VEML7700.h"
-
 /* -------------------------------
    LPS28 Configuration
 -------------------------------- */
@@ -33,8 +31,10 @@
 
 #define LCD_ADDRESS 0x27
 #define SENSOR_ADDRESS 0x5C
+#define SAMPLE_PERIOD_MS 500
 
-#define LOG_HEADER "time_s, pressure, lux\r\n"
+
+#define LOG_HEADER "time_s, depth, lux, temperature\r\n"
 #define PATH "Pressure Sensor Data.csv" // file name on the SD card
 
 // Write a complete 16-character LCD line
@@ -48,19 +48,18 @@
 
 int main()
 {
+    double next_sample_t = get_absolute_time();                     // first sample delayed by one period
     // Initialize standard I/O (for printf)
     stdio_init_all();
-    sleep_ms(2000); // Delay to allow terminal to open
+    sleep_ms(SAMPLE_PERIOD_MS); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
     // Push button?
     pico_led_init();
 
-
     // Initialize I2C for the light sensor and LCD
     i2c_t i2c={0};
     I2C_Init(&i2c);
-
 
     // initialize the SD card and SPI pins
     sd_logger_init(); 
@@ -78,18 +77,18 @@ int main()
 
     // Power on the sensor (it's enabled by default after init, but can be toggled)
     veml7700_power_on(&light_sensor);
-    sleep_ms(1000); // Short pause after power on
-
+    sleep_ms(SAMPLE_PERIOD_MS); // Short pause after power on
 
     // Pressure sensor initialization
     uint8_t status_pres;
     float pressure;
     float temperature;
+    float depth;
 
     char pressure_text[17];
     char temperature_text[17];
     printf("\nLPS28 Test\n");
-    sleep_ms(100);
+    sleep_ms(SAMPLE_PERIOD_MS);
 
     /* Initialize sensor */
     if (!LPS28_Init())
@@ -97,12 +96,11 @@ int main()
         printf("Failed to find LPS28 sensor!\n");
         while (1)
         {
-            sleep_ms(100);
+            sleep_ms(SAMPLE_PERIOD_MS);
         }
     }
     printf("LPS28 sensor found!\n");
 
-    
     
     // LCD configuration
     /* lcd_t lcd;
@@ -125,12 +123,11 @@ int main()
 
     lcd_clear(&lcd); */
 
-
     while (true)
     {
         // Read in both ambient light and ALS light
         status_lux = read_light_sensor(&lux_reading, &light_sensor);
-        sleep_ms(1000); // Wait 1 second before next reading
+        sleep_ms(SAMPLE_PERIOD_MS); // Wait 1 second before next reading
 
         // Pressure Sensor readings
         /* Check pressure data-ready flag */
@@ -140,7 +137,7 @@ int main()
         {
              /* Read pressure */
             pressure = LPS28_ReadPressure();
-            sleep_ms(100); 
+            sleep_ms(SAMPLE_PERIOD_MS); 
 
             temperature = LPS28_ReadTemperature();
 
@@ -163,8 +160,12 @@ int main()
                 lcd_write_line(&lcd, 0, "Sensor read ERROR");
                 lcd_write_line(&lcd, 1, "Check connection");
             }  */
-
          }
-                     sleep_ms(1000);
+
+         double next_sample_t = get_absolute_time();                     // first sample delayed by one period
+        // Write the data to the SD card for stretch goal
+        if (!sd_logger_write(next_sample_t, depth, status_lux, temperature))
+            sleep_until(next_sample_t);
+        sleep_ms(SAMPLE_PERIOD_MS);
     }
 }
