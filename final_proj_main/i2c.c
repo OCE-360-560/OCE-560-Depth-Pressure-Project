@@ -8,7 +8,7 @@
 #define I2C_SDA         16
 #define I2C_SCL         17
 // 100 kHz, not 400
-#define I2C_HZ (100 * 1000)
+#define I2C_HZ (100 * 4000)
 #define SCAN_TIMEOUT_US 10000
 
 /** Set up the I2C bus that the IMU (and later the INA219) share. */

@@ -87,14 +87,16 @@ void lps28dfw_init_1260hpa(void) {
     // CTRL_REG2 (0x11):
     // Bit 6 (FS_MODE) = 0 -> 1260 hPa full scale (Mode 1)
     // Bit 3 (BDU)     = 1 -> Block Data Update enabled
-    uint8_t ctrl2 = (0 << 6) | (1 << 3);
+    // uint8_t ctrl2 = (0 << 6) | (1 << 3);
+    uint8_t ctrl2 = (1 << 3) | (false ? (1 << 6) : 0);
     LPS28_WriteRegister(CTRL_REG2, ctrl2);
 
     // CTRL_REG1 (0x10):
     // ODR[3:0] = 0011 (10 Hz) shifted to bits 6:3 -> 0x18
     // AVG[2:0] = 000  (4 samples) in bits 2:0     -> 0x00
-    uint8_t ctrl1 = (0x03 << 3) | 0x00;
-    LPS28_WriteRegister(CTRL_REG1, ctrl1);
+//     uint8_t ctrl1 = (0x03 << 3) | 0x00;
+       uint8_t ctrl1 = (0x04 << 3) | 0x03;
+LPS28_WriteRegister(CTRL_REG1, ctrl1);
 }
 
 bool LPS28_Init(void)
@@ -167,9 +169,12 @@ float LPS28_ReadTemperature(void)
     if (!LPS28_ReadRegisters(TEMP_OUT, data, 2))
         return -999.0f;
 
-    raw_temperature = (int16_t)(((uint16_t)data[1] << 8) | data[0] );
+    // raw_temperature = (int16_t)(((uint16_t)data[1] << 8) | data[0] );
 
-    /* Resolution = 0.01 degrees C */
+    // /* Resolution = 0.01 degrees C */
 
-    return (float)raw_temperature * 0.01f;
+    // return (float)raw_temperature * 0.01f;
+     // Combine 16-bit signed temperature (100 LSB/°C)
+    int16_t temp_counts = (int16_t)(((uint16_t)data[1] << 8) | data[0]);
+    return temp_counts / 100.0f;
 }
