@@ -152,9 +152,9 @@ float LPS28_ReadPressure(void)
     */
 
     // Sign-extend from 24-bit to 32-bit signed integer (two's complement)
-    if (raw_pressure & 0x00800000) {
-        raw_pressure |= 0xFF000000;
-    }
+    // if (raw_pressure & 0x00800000) {
+    //     raw_pressure |= 0xFF000000;
+    // }
 
     // return (float)raw_pressure / 2048.0f;
     return (float)raw_pressure / 4096.0f; // for 1260 hPa scale mode, resolution is 1/4096 hPa per LSB
