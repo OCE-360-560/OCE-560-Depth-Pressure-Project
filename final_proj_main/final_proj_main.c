@@ -83,10 +83,11 @@ int main()
 
     // Pressure sensor initialization
     uint8_t status_pres;
-    // float pressure;
-    float pressure[10]; ;
+    float pressure;
+    float temperature;
 
     char pressure_text[17];
+    char temperature_text[17];
     printf("\nLPS28 Test\n");
     sleep_ms(100);
 
@@ -138,27 +139,17 @@ int main()
         if (status_pres & PRESS_READY)
         {
              /* Read pressure */
-            for (int ii = 0; ii < 10; ii++){
-            pressure[ii] = LPS28_ReadPressure();
+            pressure = LPS28_ReadPressure();
             sleep_ms(100); 
 
-            }
-            
-            float sum = 0.0f;
-            for (int jj = 0; jj < 10; jj++) {
-                sum += pressure[jj];
-            }
-
-            float pressure_avg = sum / 10.0f;
-
-            float temperature = LPS28_ReadTemperature();
+            temperature = LPS28_ReadTemperature();
 
             /* Print measurements */
-            if (pressure_avg >= 0.0f &&
+            if (pressure >= 0.0f &&
                 temperature != -999.0f)
             {
                 printf("Pressure (hPa): %.2f\n",
-                       pressure_avg);
+                       pressure);
                 printf("----------------------\n");
                 
                 printf("Temperature (°C): %.2f\n",
@@ -173,36 +164,6 @@ int main()
                 lcd_write_line(&lcd, 1, "Check connection");
             }  */
 
-
-            // Pressur no averaging 
-             /* Read pressure */
-            // pressure = LPS28_ReadPressure();
-            // // }
-//
-            // /* Print measurements */
-            // if (pressure >= 0.0f)
-            // {
-            //     printf("Pressure (hPa): %.2f\n",
-            //            pressure);
-            //     printf("----------------------\n");
-//
-            //     lcd_write_line(&lcd, 0, pressure_text);
-            // }
-            // else
-            // {
-            //     lcd_write_line(&lcd, 0, "Sensor read ERROR");
-            //     lcd_write_line(&lcd, 1, "Check connection");
-            // }
-
-        //     if (!sd_logger_write(time_s, pressure, lux_reading.lux_value))
-        //     {
-        //         printf("Failed to write to SD card\n");
-        //     }
-        //     else
-        //     {
-        //         printf("Data written to SD card\n");
-        //     }
-        //     sleep_until(next_sample_t);
          }
                      sleep_ms(1000);
     }

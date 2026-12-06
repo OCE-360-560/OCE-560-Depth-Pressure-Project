@@ -18,7 +18,7 @@
 volatile uint64_t Blue_last_time = 0;
 volatile uint64_t blue_count = 0;
 
-#define DEBOUNCE_TIME_US 20000 // 2 ms
+#define DEBOUNCE_TIME_US 2000 // 2 ms
 
 // Push Button handles
 void gpio_irq_handler(void)
