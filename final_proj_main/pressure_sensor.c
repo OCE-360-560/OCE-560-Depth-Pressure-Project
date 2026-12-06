@@ -21,7 +21,7 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 #define I2C_HZ (100 * 1000)
 #define SCAN_TIMEOUT_US 10000
 
-#define LPS28_ADDRESS   0x5C
+#define LPS28_ADDRESS   0x5D
 
 /* Sensor registers */
 #define WHO_AM_I        0x0F
