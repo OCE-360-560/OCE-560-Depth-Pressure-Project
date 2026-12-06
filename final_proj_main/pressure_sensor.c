@@ -18,10 +18,10 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 /* -------------------------------
    LPS28 Configuration
 -------------------------------- */
-#define I2C_HZ (100 * 1000)
-#define SCAN_TIMEOUT_US 10000
+// #define I2C_HZ (100 * 1000)
+// #define SCAN_TIMEOUT_US 10000
 
-#define LPS28_ADDRESS   0x5D
+#define LPS28_ADDRESS   0x5C
 
 /* Sensor registers */
 #define WHO_AM_I        0x0F
@@ -148,6 +148,12 @@ float LPS28_ReadPressure(void)
     /* FS_MODE = 1:
        Resolution = 1/2048 hPa per LSB
     */
+
+    // Sign-extend from 24-bit to 32-bit signed integer (two's complement)
+    if (raw_pressure & 0x00800000) {
+        raw_pressure |= 0xFF000000;
+    }
+
     // return (float)raw_pressure / 2048.0f;
     return (float)raw_pressure / 4096.0f; // for 1260 hPa scale mode, resolution is 1/4096 hPa per LSB
 
