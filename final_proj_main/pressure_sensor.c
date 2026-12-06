@@ -32,6 +32,7 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 
 // #define STATUS_REG      0x27
 #define PRESS_OUT       0x28
+
 #define TEMP_OUT        0x2B
 
 #define LPS28_ID        0xB4
@@ -110,27 +111,43 @@ bool LPS28_Init(void)
         return false;
     }
 
-    /* Set 200 Hz ODR and 4-sample averaging */
-    if (!LPS28_WriteRegister(CTRL_REG1, 0x40))
+    // /* Set 200 Hz ODR and 4-sample averaging */
+    // if (!LPS28_WriteRegister(CTRL_REG1, 0x40))
+    //     return false;
+
+    // /* Enable 4060 hPa full-scale mode */
+    // if (!LPS28_WriteRegister(CTRL_REG2, 0x40))
+    //     return false;
+
+    // /* Active-high, push-pull interrupt */
+    // if (!LPS28_WriteRegister(CTRL_REG3, 0x08))
+    //     return false;
+
+    // /* Enable data-ready interrupt */
+    // if (!LPS28_WriteRegister(CTRL_REG4, 0x20))
+    //     return false;
+
+
+    // // Added to potentially fix issue with pressure being to high by changing 
+    // // The full-scale mode to 1260 hPa. This is done by setting the FS_MODE bit in CTRL_REG2 to 0.---- 12/5/26
+    // lps28dfw_init_1260hpa();
+    // CTRL_REG3 (0x12): Keep bit 0 (IF_ADD_INC = 1) enabled!
+    // Use 0x09 if you need active-high interrupt + auto-increment, or 0x01 for default.
+    if (!LPS28_WriteRegister(CTRL_REG3, 0x09))
         return false;
 
-    /* Enable 4060 hPa full-scale mode */
-    if (!LPS28_WriteRegister(CTRL_REG2, 0x40))
-        return false;
-
-    /* Active-high, push-pull interrupt */
-    if (!LPS28_WriteRegister(CTRL_REG3, 0x08))
-        return false;
-
-    /* Enable data-ready interrupt */
+    // CTRL_REG4 (0x13): Enable data-ready on INT pin (optional if polling STATUS_REG)
     if (!LPS28_WriteRegister(CTRL_REG4, 0x20))
         return false;
 
+    // CTRL_REG2 (0x11): FS_MODE = 0 (1260 hPa), BDU = 1 (Block Data Update)
+    if (!LPS28_WriteRegister(CTRL_REG2, 0x08))
+        return false;
 
-    // Added to potentially fix issue with pressure being to high by changing 
-    // The full-scale mode to 1260 hPa. This is done by setting the FS_MODE bit in CTRL_REG2 to 0.---- 12/5/26
-    lps28dfw_init_1260hpa();
-    
+    // CTRL_REG1 (0x10): ODR = 25 Hz (0x04 << 3), AVG = 32 samples (0x03)
+    if (!LPS28_WriteRegister(CTRL_REG1, (0x04 << 3) | 0x03))
+        return false;
+
     return true;
 }
 
@@ -152,9 +169,9 @@ float LPS28_ReadPressure(void)
     */
 
     // Sign-extend from 24-bit to 32-bit signed integer (two's complement)
-    // if (raw_pressure & 0x00800000) {
-    //     raw_pressure |= 0xFF000000;
-    // }
+    if (raw_pressure & 0x00800000) {
+        raw_pressure |= 0xFF000000;
+    }
 
     // return (float)raw_pressure / 2048.0f;
     return (float)raw_pressure / 4096.0f; // for 1260 hPa scale mode, resolution is 1/4096 hPa per LSB
