@@ -22,7 +22,6 @@
 #include "lps28dfw_reg.h"
 #include "i2c.h"
 #include "pressure_depth.h"
-#include "push_button.h"
 
 /* -------------------------------
    LPS28 Configuration
@@ -51,7 +50,6 @@ static void lcd_write_line(lcd_t *lcd, uint row, const char *text)
 int main()
 {
     double next_sample_t = get_absolute_time();                     // first sample delayed by one period
-    int count=0;
     char filepath[64]; // large enough to hold the path
 
     // Initialize standard I/O (for printf)
@@ -128,15 +126,22 @@ int main()
 
     lcd_clear(&lcd);
 
+    uint32_t last_count = push_button_get_count();
+
     while (true)
     {
-        if (count % 2 == 0){
-            snprintf(filepath, sizeof(filepath), "Pressure Sensor Data run: %03d.csv", count);
-              if (!sd_logger_open(filepath, LOG_HEADER))
-    {
-        printf("# SD open failed\r\n");
-        halt();
-    }
+        uint32_t current_count = push_button_get_count();
+        if (current_count != last_count)
+        {
+            last_count = current_count;
+            sd_logger_close(); // close the previous run's file
+            snprintf(filepath, sizeof(filepath), "run_%03lu.csv", (unsigned long)current_count);
+            if (!sd_logger_open(filepath, LOG_HEADER))
+            {
+                printf("# SD open failed\r\n");
+                halt();
+            }
+            printf("Button pressed: logging to %s\r\n", filepath);
         }
         // Read in both ambient light and ALS light
         status_lux = read_light_sensor(&lux_reading, &light_sensor);
