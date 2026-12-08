@@ -136,8 +136,6 @@ int main()
         printf("# SD open failed\r\n");
         halt();
     }
-
-            snprintf(filepath, sizeof(filepath), "Pressure Sensor Data run: %03d.csv", count);
         }
         // Read in both ambient light and ALS light
         status_lux = read_light_sensor(&lux_reading, &light_sensor);
