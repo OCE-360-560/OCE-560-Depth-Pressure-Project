@@ -21,6 +21,7 @@
 #include "VEML7700.h"
 #include "lps28dfw_reg.h"
 #include "i2c.h"
+#include "pressure_depth.h"
 
 /* -------------------------------
    LPS28 Configuration
@@ -49,13 +50,16 @@
 int main()
 {
     double next_sample_t = get_absolute_time();                     // first sample delayed by one period
+    int count=0;
+    char filepath[64]; // large enough to hold the path
+
     // Initialize standard I/O (for printf)
     stdio_init_all();
     sleep_ms(SAMPLE_PERIOD_MS); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
     // Push button?
-    pico_led_init();
+    pico_led_init(&count);
 
     // Initialize I2C for the light sensor and LCD
     i2c_t i2c={0};
@@ -125,6 +129,16 @@ int main()
 
     while (true)
     {
+        if (count % 2 == 0){
+            snprintf(filepath, sizeof(filepath), "Pressure Sensor Data run: %03d.csv", count);
+              if (!sd_logger_open(filepath, LOG_HEADER))
+    {
+        printf("# SD open failed\r\n");
+        halt();
+    }
+
+            snprintf(filepath, sizeof(filepath), "Pressure Sensor Data run: %03d.csv", count);
+        }
         // Read in both ambient light and ALS light
         status_lux = read_light_sensor(&lux_reading, &light_sensor);
         sleep_ms(SAMPLE_PERIOD_MS); // Wait 1 second before next reading

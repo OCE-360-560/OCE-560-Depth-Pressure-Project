@@ -16,7 +16,8 @@
 
 // Time keeping 
 volatile uint64_t Blue_last_time = 0;
-volatile uint64_t blue_count = 0;
+// volatile uint64_t blue_count = 0;
+int blue_count = 0;
 
 #define DEBOUNCE_TIME_US 2000 // 2 ms
 
@@ -47,8 +48,9 @@ void gpio_irq_handler(void)
     bool level_blue = gpio_get(gpio);
     if (level_blue)
     {
-        blue_count++;
+        (blue_count)++;
         printf("GPIO_blue %d is HIGH\r\n", gpio);
+        // return blue_count;
     }
     else
     {
@@ -58,7 +60,7 @@ void gpio_irq_handler(void)
 
 }
 // Initialize the GPIO for the LED
-void pico_led_init(void)
+void pico_led_init(int *blue_count)
 {
     // set pin function for button press
     gpio_init(BLUE_BUTTON);
