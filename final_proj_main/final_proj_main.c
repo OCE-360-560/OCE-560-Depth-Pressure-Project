@@ -81,10 +81,10 @@ int main()
 
     // Pressure sensor initialization
     uint8_t status_pres;
-    float pressure;
+    float pressure_hpa;
     float temperature;
     float depth;
-
+    float density = 1025.0f; // Seawater density kg/m3
     char pressure_text[17];
     char temperature_text[17];
     printf("\nLPS28 Test\n");
@@ -136,17 +136,19 @@ int main()
         if (status_pres & PRESS_READY)
         {
              /* Read pressure */
-            pressure = LPS28_ReadPressure();
+            pressure_hpa = LPS28_ReadPressure();
             sleep_ms(SAMPLE_PERIOD_MS); 
 
             temperature = LPS28_ReadTemperature();
 
             /* Print measurements */
-            if (pressure >= 0.0f &&
+            if (pressure_hpa >= 0.0f &&
                 temperature != -999.0f)
             {
-                printf("Pressure (hPa): %.2f\n",
-                       pressure);
+                depth = hpa_to_depth_m(pressure_hpa, density); // Assuming seawater density
+                
+                printf("Depth (m): %.2f\n",
+                       depth);
                 printf("----------------------\n");
                 
                 printf("Temperature (°C): %.2f\n",
@@ -164,7 +166,7 @@ int main()
 
          double next_sample_t = get_absolute_time();                     // first sample delayed by one period
         // Write the data to the SD card for stretch goal
-        if (!sd_logger_write(next_sample_t, depth, status_lux, temperature))
+        if (!sd_logger_write(next_sample_t, pressure_hpa, depth, status_lux, temperature))
             sleep_until(next_sample_t);
         sleep_ms(SAMPLE_PERIOD_MS);
     }

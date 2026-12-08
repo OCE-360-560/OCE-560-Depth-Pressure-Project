@@ -21,7 +21,7 @@ bool sd_logger_open(const char *path, const char *header);
 
 /** Append one line and sync it to the card.
  * Returns false if any part didn't reach the card. */
-bool sd_logger_write(float time_s, float pressure, float lux, float temp_c);
+bool sd_logger_write(float time_s, float pressure_hpa, float depth, float lux, float temp_c);
 
 /** Close the file and unmount. Safe to remove after. */
 void sd_logger_close(void);

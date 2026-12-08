@@ -73,11 +73,11 @@ bool sd_logger_open(const char *path, const char *header)
 /** Append one line and sync it to the card.
  * Returns false if any part didn't reach the card. */
 // bool sd_logger_write(double time_s, float lux, float temp_c)
-bool sd_logger_write(float time_s, float depth, float lux, float temp_c)
+bool sd_logger_write(float time_s, float pressure_hpa, float depth, float lux, float temp_c)
 {
     char line[256];
-    int len = snprintf(line, sizeof line, "%.4f, %.4f, %.4f, %.4f\r\n",
-                       time_s, depth, lux, temp_c);
+    int len = snprintf(line, sizeof line, "%.4f, %.4f, %.4f, %.4f, %.4f\r\n",
+                       time_s, pressure_hpa, depth, lux, temp_c);
     f_write(&log_file, line, len, &bw); // into the buffer
     f_sync(&log_file);                  // onto the card
 };
