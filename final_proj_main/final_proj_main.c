@@ -22,6 +22,7 @@
 #include "lps28dfw_reg.h"
 #include "i2c.h"
 #include "pressure_depth.h"
+#include "push_button.h"
 
 /* -------------------------------
    LPS28 Configuration
@@ -59,7 +60,7 @@ int main()
     printf("Start - VEML7700 example\n");
 
     // Push button?
-    pico_led_init(&count);
+    push_button_init();
 
     // Initialize I2C for the light sensor and LCD
     i2c_t i2c={0};
