@@ -1,7 +1,7 @@
 // Code for the button trigger to get the pressure sensor reading
 
-// A2_Digital _IO 
-// David Carter 
+// A2_Digital _IO
+// David Carter
 // OCE_560
 // Sept. 27, 2026
 
@@ -14,7 +14,7 @@
 // Button Edition
 #define BLUE_BUTTON 14
 
-// Time keeping 
+// Time keeping
 volatile uint64_t Blue_last_time = 0;
 volatile uint64_t blue_count = 0;
 
@@ -42,7 +42,7 @@ void gpio_irq_handler(void)
 }
 
 // Callback for button pushing (single button)
- void gpio_callback(uint gpio, uint32_t events)
+void gpio_callback(uint gpio, uint32_t events)
 {
     bool level_blue = gpio_get(gpio);
     if (level_blue)
@@ -53,9 +53,7 @@ void gpio_irq_handler(void)
     else
     {
         printf("GPIO_blue %d is LOW\r\n", gpio);
-
     }
-
 }
 // Initialize the GPIO for the LED
 void pico_led_init(void)
@@ -75,7 +73,7 @@ void pico_led_init(void)
     irq_set_enabled(IO_IRQ_BANK0, true);
 
     // Single button callback
-      gpio_set_irq_enabled_with_callback(
+    gpio_set_irq_enabled_with_callback(
         BLUE_BUTTON,
         GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL,
         true,
