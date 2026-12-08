@@ -19,4 +19,4 @@ void gpio_irq_handler(void);
 
 
 // Initialize the GPIO for the LED
-void pico_led_init(int *blue_count);
+void pico_led_init(int *blue_count); // add to while loop

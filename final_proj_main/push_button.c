@@ -12,7 +12,7 @@
 #include "push_button.h"
 
 // Button Edition
-#define GREEN_BUTTON 27
+#define PUSH_BUTTON 27
 
 // Time keeping 
 volatile uint64_t Green_last_time = 0;
@@ -27,7 +27,7 @@ void gpio_irq_handler(void)
     uint64_t now = time_us_64();
 
     // Read the interrupt status for GPIO bank 0
-    uint32_t Green_event = gpio_get_irq_event_mask(GREEN_BUTTON);
+    uint32_t Green_event = gpio_get_irq_event_mask(PUSH_BUTTON);
 
     // Button 1 pressing
     if (Green_event & GPIO_IRQ_EDGE_FALL)
@@ -37,7 +37,7 @@ void gpio_irq_handler(void)
         {
             Green_last_time = now;
 
-            gpio_acknowledge_irq(GREEN_BUTTON, GPIO_IRQ_EDGE_FALL);
+            gpio_acknowledge_irq(PUSH_BUTTON, GPIO_IRQ_EDGE_FALL);
         }
     }
 }
@@ -63,22 +63,22 @@ void gpio_irq_handler(void)
 void pico_led_init(int *green_count)
 {
     // set pin function for button press
-    gpio_init(GREEN_BUTTON);
-    gpio_set_dir(GREEN_BUTTON, GPIO_IN);
-    gpio_pull_up(GREEN_BUTTON);
+    gpio_init(PUSH_BUTTON);
+    gpio_set_dir(PUSH_BUTTON, GPIO_IN);
+    gpio_pull_up(PUSH_BUTTON);
 
     // Install the raw IRQ handler
-    gpio_add_raw_irq_handler(GREEN_BUTTON, gpio_irq_handler);
+    gpio_add_raw_irq_handler(PUSH_BUTTON, gpio_irq_handler);
 
     // Enable falling-edge interrupts
-    gpio_set_irq_enabled(GREEN_BUTTON, GPIO_IRQ_EDGE_FALL, true);
+    gpio_set_irq_enabled(PUSH_BUTTON, GPIO_IRQ_EDGE_FALL, true);
 
     // Enable GPIO interrupt processing
     irq_set_enabled(IO_IRQ_BANK0, true);
 
     // Single button callback
       gpio_set_irq_enabled_with_callback(
-        GREEN_BUTTON,
+        PUSH_BUTTON,
         GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL,
         true,
         &gpio_callback);
