@@ -15,9 +15,9 @@
 #define PUSH_BUTTON 27
 
 // Time keeping 
-volatile uint64_t Green_last_time = 0;
-// volatile uint64_t green_count = 0;
-int green_count = 0;
+volatile uint64_t Button_last_time = 0;
+// volatile uint64_t count = 0;
+int count = 0;
 
 #define DEBOUNCE_TIME_US 2000 // 2 ms
 
@@ -27,15 +27,15 @@ void gpio_irq_handler(void)
     uint64_t now = time_us_64();
 
     // Read the interrupt status for GPIO bank 0
-    uint32_t Green_event = gpio_get_irq_event_mask(PUSH_BUTTON);
+    uint32_t Button_event = gpio_get_irq_event_mask(PUSH_BUTTON);
 
     // Button 1 pressing
-    if (Green_event & GPIO_IRQ_EDGE_FALL)
+    if (Button_event & GPIO_IRQ_EDGE_FALL)
     {
         // Time check
-        if ((now - Green_last_time) > DEBOUNCE_TIME_US)
+        if ((now - Button_last_time) > DEBOUNCE_TIME_US)
         {
-            Green_last_time = now;
+            Button_last_time = now;
 
             gpio_acknowledge_irq(PUSH_BUTTON, GPIO_IRQ_EDGE_FALL);
         }
@@ -45,22 +45,22 @@ void gpio_irq_handler(void)
 // Callback for button pushing (single button)
  void gpio_callback(uint gpio, uint32_t events)
 {
-    bool level_green = gpio_get(gpio);
-    if (level_green)
+    bool level_Button = gpio_get(gpio);
+    if (level_Button)
     {
-        (green_count)++;
-        printf("GPIO_green %d is HIGH\r\n", gpio);
-        // return green_count;
+        (count)++;
+        printf("GPIO_Button %d is HIGH\r\n", gpio);
+        // return count;
     }
     else
     {
-        printf("GPIO_green %d is LOW\r\n", gpio);
+        printf("GPIO_Button %d is LOW\r\n", gpio);
 
     }
 
 }
 // Initialize the GPIO for the LED
-void pico_led_init(int *green_count)
+void pico_led_init(int *count)
 {
     // set pin function for button press
     gpio_init(PUSH_BUTTON);
