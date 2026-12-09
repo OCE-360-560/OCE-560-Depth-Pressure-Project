@@ -9,7 +9,7 @@
 #include "push_button.h"
 
 #define PUSH_BUTTON      27
-#define DEBOUNCE_TIME_US 50000 // 50 ms
+#define DEBOUNCE_TIME_US 1000000 // 1 second debounce time
 
 static volatile uint32_t count = 0;
 static volatile uint64_t last_press_us = 0;
