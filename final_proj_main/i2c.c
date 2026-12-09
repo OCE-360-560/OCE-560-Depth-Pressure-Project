@@ -1,3 +1,5 @@
+/* I2C driver for Raspberry Pi Pico */
+
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"
 #include "i2c.h"

@@ -35,7 +35,7 @@
 #define SAMPLE_PERIOD_MS 500
 
 
-#define LOG_HEADER "time_s, depth, lux, temperature\r\n"
+#define LOG_HEADER "time(s), pressure (hpa), depth(m), lux, temperature(C)\r\n"
 #define PATH "Pressure Sensor Data.csv" // file name on the SD card
 
 // Write a complete 16-character LCD line

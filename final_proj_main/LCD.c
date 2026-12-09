@@ -1,4 +1,4 @@
-
+/* LCD driver for PCF8574 based code*/
 #include "lcd.h"
 #include <stddef.h>
 #include <stdio.h>

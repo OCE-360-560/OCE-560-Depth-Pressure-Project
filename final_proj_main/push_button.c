@@ -1,9 +1,8 @@
 // Code for the button trigger to get the pressure sensor reading
 
-// A2_Digital _IO
-// David Carter
+// Push Button for new runs
 // OCE_560
-// Sept. 27, 2026
+// Dec.8th, 2026
 
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"

@@ -1,4 +1,4 @@
-// sd_logger.c
+/* SD Card Logger for Depth Pressure Sensor, logging  time,  pressure,  depth,  lux,  temp */
 #include <stdio.h>
 #include "pico/stdlib.h"
 #include "hardware/spi.h"

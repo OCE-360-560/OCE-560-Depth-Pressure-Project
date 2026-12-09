@@ -1,6 +1,6 @@
 
 /*  
-New Pressure sensor code base from chatgpt conversion of arduiono code from here: 
+New Pressure sensor code base from arduiono code from here: 
  https://learn.adafruit.com/adafruit-lps28-pressure-sensor/arduino 
  
  */

@@ -1,5 +1,5 @@
-// Converts gauge pressure in hPa to depth in meters.
-// p=~1025.0f for seawater
+/*Converts gauge pressure in hPa to depth in meters.
+ p=~1025.0f for seawater */
 #include <stdio.h>
 
 float hpa_to_depth_m(float pressure_hpa, float density_kg_m3) {
