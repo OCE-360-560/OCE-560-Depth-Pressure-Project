@@ -30,7 +30,7 @@
 #define STATUS_REG 0x27
 #define PRESS_READY 0x01
 
-#define LCD_ADDRESS 0x27
+#define LCD_ADDRESS 0x20
 #define SENSOR_ADDRESS 0x5C
 #define SAMPLE_PERIOD_MS 500
 
@@ -54,7 +54,7 @@ int main()
 
     // Initialize standard I/O (for printf)
     stdio_init_all();
-    sleep_ms(10000); // Delay to allow terminal to open
+    sleep_ms(SAMPLE_PERIOD_MS); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
     // Push button?
@@ -88,8 +88,8 @@ int main()
     float temperature;
     float depth;
     float density = 1025.0f; // Seawater density kg/m3
-    char pressure_text[17];
-    char temperature_text[17];
+    char Depth_text[17];
+    char Light_text[17];
     printf("\nLPS28 Test\n");
     sleep_ms(SAMPLE_PERIOD_MS);
 
@@ -145,6 +145,7 @@ int main()
         }
         // Read in both ambient light and ALS light
         status_lux = read_light_sensor(&lux_reading, &light_sensor);
+        snprintf(Light_text, 17, "%.2f lux",lux_reading.lux_value);
         sleep_ms(SAMPLE_PERIOD_MS); // Wait 1 second before next reading
 
         // Pressure Sensor readings
@@ -172,8 +173,7 @@ int main()
                 printf("Temperature (°C): %.2f\n",
                        temperature);
                 printf("----------------------\n");
-
-                lcd_write_line(&lcd, 0, pressure_text);
+                snprintf(Depth_text, 17, "%.2f m",depth);
             }
             else
             {
@@ -184,6 +184,8 @@ int main()
 
          double next_sample_t = get_absolute_time();                     // first sample delayed by one period
         // Write the data to the SD card for stretch goal
+        lcd_write_line(&lcd, 0, Depth_text);
+        lcd_write_line(&lcd, 1, Light_text);
         if (!sd_logger_write(next_sample_t, pressure_hpa, depth, status_lux, temperature))
             sleep_until(next_sample_t);
         sleep_ms(SAMPLE_PERIOD_MS);

@@ -88,7 +88,9 @@ bool read_light_sensor(lux_reading *lux_sensor, veml7700_sensor_t *light_sensor 
         } else {
             printf("White read error: %d\n", status);
         }
-
+        lux_sensor->als_raw = als_raw;
+        lux_sensor->white_raw = white_raw;
+        lux_sensor->lux_value = lux_value;
         printf("----\n");
         return status;
 }
