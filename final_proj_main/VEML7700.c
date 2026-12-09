@@ -1,3 +1,5 @@
+/* Light sensor driver for VEML7700 */
+
 #include <stdio.h>
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"

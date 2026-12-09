@@ -1,10 +1,8 @@
-// sd_logger.c
+/* SD Card Logger for Depth Pressure Sensor, logging  time,  pressure,  depth,  lux,  temp */
 #include <stdio.h>
 #include "pico/stdlib.h"
 #include "hardware/spi.h"
-#include <stdio.h>
 #include <string.h>
-#include <math.h>
 #include "hardware/gpio.h"
 #include "hardware/adc.h"
 #include "hardware/spi.h"
@@ -59,42 +57,32 @@ bool sd_logger_open(const char *path, const char *header)
     pico_fatfs_set_config(&sd_config); // before f_mount
 
     FRESULT fr = f_mount(&filesystem, "", 1);
-    if (fr != FR_OK)
+    if (fr != FR_OK){
         printf("f_mount: %d\r\n", fr); // 0 means FR_OK
+        return false;
+    }
 
     fr = f_open(&log_file, path, FA_OPEN_APPEND | FA_WRITE);
 
-    if (fr != FR_OK)
+    if (fr != FR_OK){
         printf("f_open: %d\r\n", fr);
+        return false;
+    }
     if (f_size(&log_file) == 0) // header, new file only
     {
         f_write(&log_file, header, strlen(header), &bw);
     }
+    return true;
 };
 
 /** Append one line and sync it to the card.
  * Returns false if any part didn't reach the card. */
 // bool sd_logger_write(double time_s, float lux, float temp_c)
-bool sd_logger_write(double time_s, float lux, float temp_c, imu_pose_t *pose, gps_fix_t *fix)
+bool sd_logger_write(float time_s, float pressure_hpa, float depth, float lux, float temp_c)
 {
     char line[256];
-    int len = snprintf(line, sizeof line, "%.3f, %.3f, %.3f, %.4f, %.4f, %.4f, %.4f, %.1f, %.1f, %.1f, %u, "
-                       "%s, %s, %d, %.6f, %.6f, %.2f, %u, %.2f, %.2f, %.2f\r\n",
-                       time_s, lux, temp_c,
-                       pose->qw, pose->qx, pose->qy, pose->qz,
-                       pose->roll_deg, pose->pitch_deg, pose->yaw_deg,
-                       pose->accuracy,
-                       fix->fix_date,
-                       fix->fix_time,
-                       fix->valid,
-                       fix->latitude_deg,
-                       fix->longitude_deg,
-                       fix->altitude_m,
-                       fix->satellites_used,
-                       fix->hdop,
-                       fix->speed_mps,
-                       fix->course_deg);
-
+    int len = snprintf(line, sizeof line, "%.4f, %.4f, %.4f, %.4f, %.4f\r\n",
+                       time_s, pressure_hpa, depth, lux, temp_c);
     f_write(&log_file, line, len, &bw); // into the buffer
     f_sync(&log_file);                  // onto the card
 };

@@ -1,57 +1,41 @@
 // Code for the button trigger to get the pressure sensor reading
 
-#include <stdio.h>
+// Push Button for new runs
+// OCE_560
+// Dec.8th, 2026
+
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
-#include "pico/time.h"
+#include "push_button.h"
 
-#define RED_BUTTON 14
+#define PUSH_BUTTON      27
+#define DEBOUNCE_TIME_US 50000 // 50 ms
 
-void gpio_irq_handler(void)
+static volatile uint32_t count = 0;
+static volatile uint64_t last_press_us = 0;
+
+static void button_callback(uint gpio, uint32_t events)
 {
+    if (gpio != PUSH_BUTTON || !(events & GPIO_IRQ_EDGE_FALL))
+        return;
+
     uint64_t now = time_us_64();
-
-    // Read the interrupt status for GPIO bank 0
-    uint32_t Blue_event = gpio_get_irq_event_mask(BLUE_BUTTON);
-
-    // Button 1 pressing
-    if (Blue_event & GPIO_IRQ_EDGE_FALL)
+    if (now - last_press_us > DEBOUNCE_TIME_US)
     {
-        // Time check
-        if ((now - Blue_last_time) > DEBOUNCE_TIME_US)
-        {
-            Blue_last_time = now;
-            Blue_count++;
-
-            // gpio_put(BLUE_LED_PIN, !gpio_get(BLUE_LED_PIN));
-            gpio_acknowledge_irq(BLUE_BUTTON, GPIO_IRQ_EDGE_FALL);
-        }
+        last_press_us = now;
+        count++;
     }
 }
 
-// Callback for button pushing (single button)
- void gpio_callback(uint gpio, uint32_t events)
+void push_button_init(void)
 {
-    bool level_blue = gpio_get(gpio);
-    if (level_blue)
-    {
-        printf("GPIO_blue %d is HIGH\r\n", gpio);
-        gpio_put(BLUE_LED_PIN, true);
-    }
-    else
-    {
-        printf("GPIO_blue %d is LOW\r\n", gpio);
-        gpio_put(BLUE_LED_PIN, false);
-        // count=count+1;
-    }
- /* bool level_red = gpio_get(gpio);
-    if (level_red){
-        printf("GPIO_red %d is HIGH\r\n", gpio);
-        gpio_put(RED_LED_PIN, true);
-    } else{
-        printf("GPIO_red %d is LOW\r\n", gpio);
-        gpio_put(RED_LED_PIN, false);
-        red_count=count+1;
-    } */
+    gpio_init(PUSH_BUTTON);
+    gpio_set_dir(PUSH_BUTTON, GPIO_IN);
+    gpio_pull_up(PUSH_BUTTON);
+    gpio_set_irq_enabled_with_callback(PUSH_BUTTON, GPIO_IRQ_EDGE_FALL, true, &button_callback);
+}
 
-}  
+uint32_t push_button_get_count(void)
+{
+    return count;
+}

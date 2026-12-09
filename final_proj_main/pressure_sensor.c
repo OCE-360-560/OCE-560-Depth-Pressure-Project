@@ -1,6 +1,6 @@
 
 /*  
-New Pressure sensor code base from chatgpt conversion of arduiono code from here: 
+New Pressure sensor code base from arduiono code from here: 
  https://learn.adafruit.com/adafruit-lps28-pressure-sensor/arduino 
  
  */
@@ -11,15 +11,15 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 #include <stdint.h>
 #include <stdbool.h>
 #include "lps28dfw_reg.h"
+#include "i2c.h"
+
 
 
 /* -------------------------------
    LPS28 Configuration
 -------------------------------- */
-
-#define I2C_PORT        i2c0
-#define I2C_SDA         4
-#define I2C_SCL         5
+// #define I2C_HZ (100 * 1000)
+// #define SCAN_TIMEOUT_US 10000
 
 #define LPS28_ADDRESS   0x5C
 
@@ -32,9 +32,12 @@ New Pressure sensor code base from chatgpt conversion of arduiono code from here
 
 // #define STATUS_REG      0x27
 #define PRESS_OUT       0x28
+
 #define TEMP_OUT        0x2B
 
 #define LPS28_ID        0xB4
+
+#define I2C_PORT        i2c0
 
 // #define PRESS_READY     0x01
 
@@ -47,7 +50,7 @@ bool LPS28_ReadRegisters(uint8_t reg, uint8_t *data, uint8_t length)
 {
     int result;
 
-    result = i2c_write_blocking( I2C_PORT, LPS28_ADDRESS, &reg, 1, true);
+    result = i2c_write_blocking(I2C_PORT, LPS28_ADDRESS, &reg, 1, true);
 
     if (result < 0)
         return false;
@@ -65,7 +68,7 @@ bool LPS28_WriteRegister(uint8_t reg, uint8_t value)
     buffer[0] = reg;
     buffer[1] = value;
 
-    return i2c_write_blocking( I2C_PORT, LPS28_ADDRESS, buffer, 2, false) == 2;
+    return i2c_write_blocking(I2C_PORT, LPS28_ADDRESS, buffer, 2, false) == 2;
 }
 
 /* Read one register */
@@ -79,23 +82,23 @@ uint8_t LPS28_ReadRegister(uint8_t reg)
 }
 
 /* -------------------------------
-   Initialize I2C
--------------------------------- */
-
-void I2C_Init(void)
-{
-    i2c_init(I2C_PORT, 400000);
-
-    gpio_set_function(I2C_SDA, GPIO_FUNC_I2C);
-    gpio_set_function(I2C_SCL, GPIO_FUNC_I2C);
-
-    gpio_pull_up(I2C_SDA);
-    gpio_pull_up(I2C_SCL);
-}
-
-/* -------------------------------
    Initialize LPS28 Sensor
 -------------------------------- */
+void lps28dfw_init_1260hpa(void) {
+    // CTRL_REG2 (0x11):
+    // Bit 6 (FS_MODE) = 0 -> 1260 hPa full scale (Mode 1)
+    // Bit 3 (BDU)     = 1 -> Block Data Update enabled
+    // uint8_t ctrl2 = (0 << 6) | (1 << 3);
+    uint8_t ctrl2 = (1 << 3) | (false ? (1 << 6) : 0);
+    LPS28_WriteRegister(CTRL_REG2, ctrl2);
+
+    // CTRL_REG1 (0x10):
+    // ODR[3:0] = 0011 (10 Hz) shifted to bits 6:3 -> 0x18
+    // AVG[2:0] = 000  (4 samples) in bits 2:0     -> 0x00
+//     uint8_t ctrl1 = (0x03 << 3) | 0x00;
+       uint8_t ctrl1 = (0x04 << 3) | 0x03;
+LPS28_WriteRegister(CTRL_REG1, ctrl1);
+}
 
 bool LPS28_Init(void)
 {
@@ -103,26 +106,46 @@ bool LPS28_Init(void)
 
     /* Check sensor identity */
     sensor_id = LPS28_ReadRegister(WHO_AM_I);
-
     if (sensor_id != LPS28_ID)
     {
         return false;
     }
 
-    /* Set 200 Hz ODR and 4-sample averaging */
-    if (!LPS28_WriteRegister(CTRL_REG1, 0x40))
+    // /* Set 200 Hz ODR and 4-sample averaging */
+    // if (!LPS28_WriteRegister(CTRL_REG1, 0x40))
+    //     return false;
+
+    // /* Enable 4060 hPa full-scale mode */
+    // if (!LPS28_WriteRegister(CTRL_REG2, 0x40))
+    //     return false;
+
+    // /* Active-high, push-pull interrupt */
+    // if (!LPS28_WriteRegister(CTRL_REG3, 0x08))
+    //     return false;
+
+    // /* Enable data-ready interrupt */
+    // if (!LPS28_WriteRegister(CTRL_REG4, 0x20))
+    //     return false;
+
+
+    // // Added to potentially fix issue with pressure being to high by changing 
+    // // The full-scale mode to 1260 hPa. This is done by setting the FS_MODE bit in CTRL_REG2 to 0.---- 12/5/26
+    // lps28dfw_init_1260hpa();
+    // CTRL_REG3 (0x12): Keep bit 0 (IF_ADD_INC = 1) enabled!
+    // Use 0x09 if you need active-high interrupt + auto-increment, or 0x01 for default.
+    if (!LPS28_WriteRegister(CTRL_REG3, 0x09))
         return false;
 
-    /* Enable 4060 hPa full-scale mode */
-    if (!LPS28_WriteRegister(CTRL_REG2, 0x40))
-        return false;
-
-    /* Active-high, push-pull interrupt */
-    if (!LPS28_WriteRegister(CTRL_REG3, 0x08))
-        return false;
-
-    /* Enable data-ready interrupt */
+    // CTRL_REG4 (0x13): Enable data-ready on INT pin (optional if polling STATUS_REG)
     if (!LPS28_WriteRegister(CTRL_REG4, 0x20))
+        return false;
+
+    // CTRL_REG2 (0x11): FS_MODE = 0 (1260 hPa), BDU = 1 (Block Data Update)
+    if (!LPS28_WriteRegister(CTRL_REG2, 0x08))
+        return false;
+
+    // CTRL_REG1 (0x10): ODR = 25 Hz (0x04 << 3), AVG = 32 samples (0x03)
+    if (!LPS28_WriteRegister(CTRL_REG1, (0x04 << 3) | 0x03))
         return false;
 
     return true;
@@ -141,17 +164,19 @@ float LPS28_ReadPressure(void)
         return -1.0f;
 
     raw_pressure = ((uint32_t)data[2] << 16) | ((uint32_t)data[1] << 8)  | ((uint32_t)data[0]);
-
     /* FS_MODE = 1:
        Resolution = 1/2048 hPa per LSB
     */
 
-    return (float)raw_pressure / 2048.0f;
-}
+    // Sign-extend from 24-bit to 32-bit signed integer (two's complement)
+    if (raw_pressure & 0x00800000) {
+        raw_pressure |= 0xFF000000;
+    }
 
-/* -------------------------------
-   Read Temperature
--------------------------------- */
+    // return (float)raw_pressure / 2048.0f;
+    return (float)raw_pressure / 4096.0f; // for 1260 hPa scale mode, resolution is 1/4096 hPa per LSB
+
+}
 
 float LPS28_ReadTemperature(void)
 {
@@ -161,85 +186,12 @@ float LPS28_ReadTemperature(void)
     if (!LPS28_ReadRegisters(TEMP_OUT, data, 2))
         return -999.0f;
 
-    raw_temperature = (int16_t)(((uint16_t)data[1] << 8) | data[0] );
+    // raw_temperature = (int16_t)(((uint16_t)data[1] << 8) | data[0] );
 
-    /* Resolution = 0.01 degrees C */
+    // /* Resolution = 0.01 degrees C */
 
-    return (float)raw_temperature * 0.01f;
+    // return (float)raw_temperature * 0.01f;
+     // Combine 16-bit signed temperature (100 LSB/°C)
+    int16_t temp_counts = (int16_t)(((uint16_t)data[1] << 8) | data[0]);
+    return temp_counts / 100.0f;
 }
-
-/* -------------------------------
-   Main Program
--------------------------------- */
-
-// int main(void)
-// {
-//     // Moved to final_proj_main
-
-//     /* uint8_t status;
-
-//     float pressure;
-//     float temperature;
-
-//     /* Initialize USB serial */
-// /*     stdio_init_all();
-
-//     sleep_ms(2000);
-
-//     printf("\nLPS28 Test\n");
-
-//     /* Initialize I2C 
-//     I2C_Init();
-
-//     sleep_ms(100); */
-
-//     /* Initialize sensor */
-//     /* if (!LPS28_Init())
-//     {
-//         printf("Failed to find LPS28 sensor!\n");
-
-//         while (1)
-//         {
-//             sleep_ms(100);
-//         }
-//     }  */
-
-//     // printf("LPS28 sensor found!\n");
-
-//     /* Main measurement loop */
-//     // while (1)
-//     // {
-//     //     /* Check pressure data-ready flag */
-//     //     status = LPS28_ReadRegister(STATUS_REG);
-
-//     //     if (status & PRESS_READY)
-//     //     {
-//     //         /* Read pressure */
-//     //         pressure = LPS28_ReadPressure();
-
-//     //         /* Read temperature */
-//     //         temperature = LPS28_ReadTemperature();
-
-//     //         /* Print measurements */
-//     //         if (pressure >= 0.0f &&
-//     //             temperature != -999.0f)
-//     //         {
-//     //             printf("Pressure (hPa): %.2f\n",
-//     //                    pressure);
-
-//     //             printf("Temperature (C): %.2f\n",
-//     //                    temperature);
-
-//     //             printf("----------------------\n");
-//     //         }
-//     //     }
-
-//     //     sleep_ms(10);
-//     }
-
-//     return 0;
-// }
-
-
-
-
