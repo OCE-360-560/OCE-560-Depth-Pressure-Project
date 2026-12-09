@@ -128,6 +128,21 @@ int main()
 
     uint32_t last_count = push_button_get_count();
 
+    lcd_write_line(&lcd, 0, "Calibrating:");
+    sleep_ms(500);
+    status_pres = LPS28_ReadRegister(STATUS_REG);
+    float calibration;
+    if (status_pres & PRESS_READY){
+        calibration = LPS28_ReadPressure();
+        snprintf(Depth_text, 17, "%.2f m",calibration);
+        lcd_write_line(&lcd, 1, Depth_text);
+        sleep_ms(500);
+    }
+    else{
+        lcd_write_line(&lcd, 1, "No workie :((");
+        sleep_ms(2000);
+    }
+
     while (true)
     {
         uint32_t current_count = push_button_get_count();
@@ -164,7 +179,7 @@ int main()
             if (pressure_hpa >= 0.0f &&
                 temperature != -999.0f)
             {
-                depth = hpa_to_depth_m(pressure_hpa, density); // Assuming seawater density
+                depth = hpa_to_depth_m(pressure_hpa, density, calibration); // Assuming seawater density
                 
                 printf("Depth (m): %.2f\n",
                        depth);
