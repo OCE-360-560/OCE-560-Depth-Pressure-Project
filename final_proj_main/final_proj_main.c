@@ -200,7 +200,7 @@ int main()
         // Write the data to the SD card for stretch goal
         lcd_write_line(&lcd, 0, Depth_text);
         //lcd_write_line(&lcd, 1, Light_text);
-        if (!sd_logger_write(next_sample_t, pressure_hpa, depth, status_lux, temperature))
+        if (!sd_logger_write(next_sample_t, pressure_hpa, depth, lux_reading.lux_value, temperature))
             sleep_until(next_sample_t);
         sleep_ms(SAMPLE_PERIOD_MS);
     }
