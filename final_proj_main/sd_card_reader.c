@@ -62,16 +62,15 @@ bool sd_logger_open(const char *path, const char *header)
         return false;
     }
 
-    fr = f_open(&log_file, path, FA_OPEN_APPEND | FA_WRITE);
+    fr = f_open(&log_file, path, FA_OPEN_ALWAYS | FA_WRITE);
 
     if (fr != FR_OK){
         printf("f_open: %d\r\n", fr);
         return false;
     }
-    if (f_size(&log_file) == 0) // header, new file only
-    {
-        f_write(&log_file, header, strlen(header), &bw);
-    }
+    
+    f_write(&log_file, header, strlen(header), &bw);
+
     return true;
 };
 

@@ -196,12 +196,12 @@ int main()
             } 
          }
 
-         double next_sample_t = get_absolute_time();                     // first sample delayed by one period
+         float next_sample_t = to_ms_since_boot(get_absolute_time())/1000.0f;                  // first sample delayed by one period
         // Write the data to the SD card for stretch goal
         lcd_write_line(&lcd, 0, Depth_text);
         //lcd_write_line(&lcd, 1, Light_text);
         if (!sd_logger_write(next_sample_t, pressure_hpa, depth, lux_reading.lux_value, temperature))
-            sleep_until(next_sample_t);
+            //sleep_until(next_sample_t);
         sleep_ms(SAMPLE_PERIOD_MS);
     }
 }
