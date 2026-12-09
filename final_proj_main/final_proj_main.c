@@ -128,6 +128,21 @@ int main()
 
     uint32_t last_count = push_button_get_count();
 
+    lcd_write_line(&lcd, 0, "Calibrating:");
+    sleep_ms(500);
+    status_pres = LPS28_ReadRegister(STATUS_REG);
+    float calibration;
+    if (status_pres & PRESS_READY){
+        calibration = LPS28_ReadPressure();
+        snprintf(Depth_text, 17, "%.2f m",calibration);
+        lcd_write_line(&lcd, 1, Depth_text);
+        sleep_ms(500);
+    }
+    else{
+        lcd_write_line(&lcd, 1, "No workie :((");
+        sleep_ms(2000);
+    }
+    lcd_write_line(&lcd, 1, "Press Button UwU");
     while (true)
     {
         uint32_t current_count = push_button_get_count();
@@ -142,11 +157,11 @@ int main()
                 halt();
             }
             printf("Button pressed: logging to %s\r\n", filepath);
+            lcd_write_line(&lcd, 1, filepath);
         }
         // Read in both ambient light and ALS light
         status_lux = read_light_sensor(&lux_reading, &light_sensor);
         snprintf(Light_text, 17, "%.2f lux",lux_reading.lux_value);
-        sleep_ms(SAMPLE_PERIOD_MS); // Wait 1 second before next reading
 
         // Pressure Sensor readings
         /* Check pressure data-ready flag */
@@ -156,7 +171,6 @@ int main()
         {
              /* Read pressure */
             pressure_hpa = LPS28_ReadPressure();
-            sleep_ms(SAMPLE_PERIOD_MS); 
 
             temperature = LPS28_ReadTemperature();
 
@@ -164,7 +178,7 @@ int main()
             if (pressure_hpa >= 0.0f &&
                 temperature != -999.0f)
             {
-                depth = hpa_to_depth_m(pressure_hpa, density); // Assuming seawater density
+                depth = hpa_to_depth_m(pressure_hpa, density, calibration); // Assuming seawater density
                 
                 printf("Depth (m): %.2f\n",
                        depth);
@@ -173,7 +187,7 @@ int main()
                 printf("Temperature (°C): %.2f\n",
                        temperature);
                 printf("----------------------\n");
-                snprintf(Depth_text, 17, "%.2f m",depth);
+                snprintf(Depth_text, 17, "Depth: %.2f m",depth);
             }
             else
             {
@@ -185,7 +199,7 @@ int main()
          double next_sample_t = get_absolute_time();                     // first sample delayed by one period
         // Write the data to the SD card for stretch goal
         lcd_write_line(&lcd, 0, Depth_text);
-        lcd_write_line(&lcd, 1, Light_text);
+        //lcd_write_line(&lcd, 1, Light_text);
         if (!sd_logger_write(next_sample_t, pressure_hpa, depth, status_lux, temperature))
             sleep_until(next_sample_t);
         sleep_ms(SAMPLE_PERIOD_MS);
