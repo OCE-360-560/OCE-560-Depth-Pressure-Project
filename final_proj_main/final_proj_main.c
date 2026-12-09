@@ -54,7 +54,7 @@ int main()
 
     // Initialize standard I/O (for printf)
     stdio_init_all();
-    sleep_ms(SAMPLE_PERIOD_MS); // Delay to allow terminal to open
+    sleep_ms(10000); // Delay to allow terminal to open
     printf("Start - VEML7700 example\n");
 
     // Push button?

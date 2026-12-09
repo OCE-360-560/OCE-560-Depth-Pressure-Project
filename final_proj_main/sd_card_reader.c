@@ -57,17 +57,22 @@ bool sd_logger_open(const char *path, const char *header)
     pico_fatfs_set_config(&sd_config); // before f_mount
 
     FRESULT fr = f_mount(&filesystem, "", 1);
-    if (fr != FR_OK)
+    if (fr != FR_OK){
         printf("f_mount: %d\r\n", fr); // 0 means FR_OK
+        return false;
+    }
 
     fr = f_open(&log_file, path, FA_OPEN_APPEND | FA_WRITE);
 
-    if (fr != FR_OK)
+    if (fr != FR_OK){
         printf("f_open: %d\r\n", fr);
+        return false;
+    }
     if (f_size(&log_file) == 0) // header, new file only
     {
         f_write(&log_file, header, strlen(header), &bw);
     }
+    return true;
 };
 
 /** Append one line and sync it to the card.
