@@ -5,14 +5,14 @@ Pressure Sensor Data.csv once a second.
 This project runs on Rasberry Pi Pico 2.
 
 ## Hardware and wiring
-| Part                               | Pico 2 pin                 |
-|------------------------------------|----------------------------|
-| VIN, GND, SD, SLC (I2C)            | 3V3, GND, GP16, 17         |
-| VIN GND SCK TX RX CS (SD Card)     | 3V3, GND, GP18, 19, 20, 21 |
-| VIN GND SD, SCL (light sensor)     | 5V, GND, GP16, 17          |
-| VIN GND SD, SCL (pressure)         | 5V, GND, GP16, 17          |
-| VIN GND SDA SCL (LCD)      | 3V3, GND, GP16, 17, |
-| sig_pin (push button)              | GP27                       |
+| Part                               |Part Pin             | Pico 2 pin                 |
+|------------------------------------|---------------------|----------------------------|
+|I2C                                 |VIN, GND, SD, SLC    | 3V3, GND, GP16, 17         |
+|SD Card                             |VIN GND SCK TX RX CS | 3V3, GND, GP18, 19, 20, 21 |
+|light sensor                        |VIN GND SD, SCL      | 5V, GND, GP16, 17          |
+|pressure                            |VIN GND SD, SCL      | 5V, GND, GP16, 17          |
+|LCD                                 |VIN GND SDA SCL      | 3V3, GND, GP16, 17         |
+|push button                         |sig_pin              | GP27                       |
 
 
 
