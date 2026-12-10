@@ -1,4 +1,4 @@
-# A4 SD Logger
+# Secchi Depth Reading Project
 Logs time, pressure (hpa), depth(m), lux, and temperature(c)
 Pressure Sensor Data.csv once a second.
 
