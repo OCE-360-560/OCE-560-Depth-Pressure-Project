@@ -1,3 +1,10 @@
+/*
+ * final_proj_main.c
+ * Main driver for project
+ *
+ * Authors: David Carter, Gage Matt , Peter Webster
+ * License: MIT (see LICENSE)
+ */
 #include <stdio.h>
 #include "pico/stdlib.h"
 #include <stdint.h>
@@ -88,6 +95,7 @@ int main()
     float temperature;
     float depth;
     float density = 1025.0f; // Seawater density kg/m3
+    //float density = 1000.0f; // Fresh water density kg/m3
     char Depth_text[17];
     char Light_text[17];
     printf("\nLPS28 Test\n");

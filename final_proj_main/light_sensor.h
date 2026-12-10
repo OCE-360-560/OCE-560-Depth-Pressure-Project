@@ -1,9 +1,10 @@
 /*
-Light sensor heading and initializion 
-veml7700 light sensor function
-
-Nov. 22nd 2026
-*/
+ * light_sensor.h
+ * light sensor initilization and functions
+ *
+ * Author: David Carter, Gage Matt, Peter Webster
+ * License: MIT (see LICENSE)
+ */
 
 #ifndef LIGHT_SENSOR_H 
 #define LIGHT_SENSOR_H

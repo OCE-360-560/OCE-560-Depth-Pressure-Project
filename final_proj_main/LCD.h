@@ -1,4 +1,10 @@
-
+/*
+ * LCD.h
+ * LCD screen functions and in itialization
+ *
+ * Author: David Carter, Gage Matt, Peter Webster
+ * License: MIT (see LICENSE)
+ */
 #ifndef LCD_H
 #define LCD_H
 

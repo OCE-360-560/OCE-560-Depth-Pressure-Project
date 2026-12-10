@@ -1,4 +1,10 @@
-
+/*
+ * sd_card_reader.h
+ * code for sd card functions and initializations
+ *
+ * Author: David Carter, Gage Matt, Peter Webster
+ * License: MIT (see LICENSE)
+ */
 #ifndef SD_CARD_READER_H
 #define SD_CARD_READER_H
 
