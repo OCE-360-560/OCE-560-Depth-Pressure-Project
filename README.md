@@ -13,6 +13,8 @@ This project runs on Rasberry Pi Pico 2.
 |pressure                            |VIN GND SD, SCL      | 5V, GND, GP16, 17          |
 |LCD                                 |VIN GND SDA SCL      | 3V3, GND, GP16, 17         |
 |push button                         |sig_pin              | GP27                       |
+|bit shifter                         |sig_pin              | GP27                       |
+|L7805                               |In Out GND           | 12V 5V GND                 |
 
 
 
