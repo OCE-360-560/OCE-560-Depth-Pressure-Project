@@ -30,6 +30,7 @@ CLone this repo. Trust the code when prompted
 ## Third-party code
 -bno08x: BNO080/BNO085 IMU driver for the Pico SDK
 A small polled I2C driver for the BNO08x family (BNO080, BNO085, BNO086) on the Raspberry Pi Pico SDK, written for OCE360/560. The chip runs its own sensor fusion and sends reports; this driver turns on the reports you ask for and keeps the newest value of each. Plain C11, no dynamic memory, about 650 lines with comments
+
 -lib/pico_fatfs (FatFs R0.15 ([http://elm-chan.org/fsw/ff/00index_e.html]))
 License: MIT
 ## Known issues
